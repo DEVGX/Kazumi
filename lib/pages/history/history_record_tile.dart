@@ -1,9 +1,12 @@
+import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:kazumi/bean/card/network_img_layer.dart';
 import 'package:kazumi/bean/widget/kazumi_menu.dart';
 import 'package:kazumi/bean/widget/loading_indicator.dart';
 import 'package:kazumi/modules/collect/collect_type.dart';
 import 'package:kazumi/modules/history/history_module.dart';
+import 'package:kazumi/utils/apple_squircle.dart';
+import 'package:kazumi/utils/win11_theme.dart';
 
 class HistoryRecordTile extends StatelessWidget {
   const HistoryRecordTile({
@@ -77,8 +80,18 @@ class HistoryRecordTile extends StatelessWidget {
             Icon(Icons.delete_outline_rounded, color: colors.onErrorContainer),
       ),
       child: Material(
-        color: colors.surfaceContainerLow,
-        borderRadius: borderRadius,
+        color: Platform.isWindows
+            ? AppleTvColors.cardBg(context)
+            : colors.surfaceContainerLow,
+        shape: Platform.isWindows
+            ? AppleSquircleBorder(
+                borderRadius: borderRadius,
+                side: BorderSide(
+                  color: AppleTvColors.glassBorder(context),
+                  width: 0.7,
+                ),
+              )
+            : RoundedRectangleBorder(borderRadius: borderRadius),
         clipBehavior: Clip.antiAlias,
         child: Stack(
           children: [
@@ -204,29 +217,53 @@ class HistoryRecordTile extends StatelessWidget {
       );
     }
     if (editing) {
-      return IconButton.filledTonal(
-        tooltip: '删除记录',
-        style: IconButton.styleFrom(
-          minimumSize: const Size(48, 48),
-          backgroundColor: colors.errorContainer,
-          foregroundColor: colors.onErrorContainer,
-        ),
-        onPressed: onDelete,
-        icon: const Icon(Icons.delete_outline_rounded),
-      );
+      return Platform.isWindows
+          ? IconButton(
+              tooltip: '删除记录',
+              style: IconButton.styleFrom(
+                minimumSize: const Size(38, 38),
+                backgroundColor: colors.error.withValues(alpha: 0.16),
+                foregroundColor: colors.error,
+                shape: const CircleBorder(),
+              ),
+              onPressed: onDelete,
+              icon: const Icon(Icons.delete_outline_rounded, size: 19),
+            )
+          : IconButton.filledTonal(
+              tooltip: '删除记录',
+              style: IconButton.styleFrom(
+                minimumSize: const Size(48, 48),
+                backgroundColor: colors.errorContainer,
+                foregroundColor: colors.onErrorContainer,
+              ),
+              onPressed: onDelete,
+              icon: const Icon(Icons.delete_outline_rounded),
+            );
     }
 
     final buttons = [
-      IconButton.filledTonal(
-        tooltip: '继续播放',
-        style: IconButton.styleFrom(
-          minimumSize: const Size(48, 48),
-          backgroundColor: colors.primaryContainer,
-          foregroundColor: colors.onPrimaryContainer,
-        ),
-        onPressed: onPlay,
-        icon: const Icon(Icons.play_arrow_rounded),
-      ),
+      Platform.isWindows
+          ? IconButton(
+              tooltip: '继续播放',
+              style: IconButton.styleFrom(
+                minimumSize: const Size(38, 38),
+                backgroundColor: AppleTvColors.controlFill(context),
+                foregroundColor: AppleTvColors.textPrimary(context),
+                shape: const CircleBorder(),
+              ),
+              onPressed: onPlay,
+              icon: const Icon(Icons.play_arrow_rounded, size: 20),
+            )
+          : IconButton.filledTonal(
+              tooltip: '继续播放',
+              style: IconButton.styleFrom(
+                minimumSize: const Size(48, 48),
+                backgroundColor: colors.primaryContainer,
+                foregroundColor: colors.onPrimaryContainer,
+              ),
+              onPressed: onPlay,
+              icon: const Icon(Icons.play_arrow_rounded),
+            ),
       KazumiMenuButton(
         menuChildren: [
           KazumiMenuItem(

@@ -1,6 +1,8 @@
+import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter_mobx/flutter_mobx.dart';
 import 'package:flutter_modular/flutter_modular.dart';
+import 'package:kazumi/bean/appbar/apple_tv_shell_chrome.dart';
 import 'package:kazumi/bean/appbar/sys_app_bar.dart';
 import 'package:kazumi/bean/dialog/dialog_helper.dart';
 import 'package:kazumi/modules/collect/collect_type.dart';
@@ -112,25 +114,49 @@ class _HistoryPageState extends State<HistoryPage> {
                 Padding(
                   padding: const EdgeInsets.only(right: 8),
                   child: _editing
-                      ? FilledButton.tonal(
-                          onPressed: _clearing
-                              ? null
-                              : () => setState(() => _editing = false),
-                          child: const Text('完成'),
-                        )
-                      : IconButton.filledTonal(
-                          tooltip: '管理历史记录',
-                          onPressed: () => setState(() => _editing = true),
-                          icon: const Icon(Icons.edit_outlined),
-                        ),
+                      ? (Platform.isWindows
+                          ? AppleLiquidGlassPillButton(
+                              label: '完成',
+                              onTap: _clearing
+                                  ? null
+                                  : () => setState(() => _editing = false),
+                            )
+                          : FilledButton.tonal(
+                              onPressed: _clearing
+                                  ? null
+                                  : () => setState(() => _editing = false),
+                              child: const Text('完成'),
+                            ))
+                      : (Platform.isWindows
+                          ? AppleLiquidGlassCircleButton(
+                              tooltip: '管理历史记录',
+                              icon: Icons.edit_outlined,
+                              onTap: () => setState(() => _editing = true),
+                            )
+                          : IconButton.filledTonal(
+                              tooltip: '管理历史记录',
+                              onPressed: () => setState(() => _editing = true),
+                              icon: const Icon(Icons.edit_outlined),
+                            )),
                 ),
                 if (_editing)
-                  IconButton(
-                    tooltip: '清空全部历史记录',
-                    onPressed: _clearing || _deleting.isNotEmpty
-                        ? null
-                        : _clearHistory,
-                    icon: const Icon(Icons.delete_sweep_outlined),
+                  Padding(
+                    padding: const EdgeInsets.only(right: 6),
+                    child: Platform.isWindows
+                        ? AppleLiquidGlassCircleButton(
+                            tooltip: '清空全部历史记录',
+                            icon: Icons.delete_sweep_outlined,
+                            onTap: _clearing || _deleting.isNotEmpty
+                                ? null
+                                : _clearHistory,
+                          )
+                        : IconButton(
+                            tooltip: '清空全部历史记录',
+                            onPressed: _clearing || _deleting.isNotEmpty
+                                ? null
+                                : _clearHistory,
+                            icon: const Icon(Icons.delete_sweep_outlined),
+                          ),
                   ),
               ],
             ],

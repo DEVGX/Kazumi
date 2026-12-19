@@ -1,3 +1,4 @@
+import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter_modular/flutter_modular.dart';
 
@@ -6,7 +7,9 @@ import 'package:kazumi/bean/settings/settings_detail_scaffold.dart';
 import 'package:kazumi/bean/settings/settings_list.dart';
 import 'package:kazumi/bean/widget/content_section.dart';
 import 'package:kazumi/pages/settings/player_settings.dart';
+import 'package:kazumi/utils/apple_squircle.dart';
 import 'package:kazumi/utils/constants.dart';
+import 'package:kazumi/utils/win11_theme.dart';
 
 class _SettingsCategory {
   const _SettingsCategory({
@@ -238,14 +241,33 @@ class _SettingsPageState extends State<SettingsPage> {
               children: [
                 // Keep the outlet at the same tree position on resize.
                 SizedBox(
-                  width: wide ? 280 : 0,
+                  width: wide ? (Platform.isWindows ? 272 : 280) : 0,
                   child: Offstage(
                     offstage: !wide,
-                    child: _SettingsMenu(
-                      wide: true,
-                      selectedPath: _selectedCategoryPath,
-                      onSelect: _replaceCategory,
-                    ),
+                    child: Platform.isWindows
+                        ? DecoratedBox(
+                            decoration: BoxDecoration(
+                              color: AppleTvColors.isDark(context)
+                                  ? const Color(0xFF141416)
+                                  : const Color(0xFFEBEBF0),
+                              border: Border(
+                                right: BorderSide(
+                                  color: AppleTvColors.separator(context),
+                                  width: 0.7,
+                                ),
+                              ),
+                            ),
+                            child: _SettingsMenu(
+                              wide: true,
+                              selectedPath: _selectedCategoryPath,
+                              onSelect: _replaceCategory,
+                            ),
+                          )
+                        : _SettingsMenu(
+                            wide: true,
+                            selectedPath: _selectedCategoryPath,
+                            onSelect: _replaceCategory,
+                          ),
                   ),
                 ),
                 Expanded(
@@ -353,7 +375,25 @@ class _SettingsMenu extends StatelessWidget {
   }
 }
 
-class _RailDestination extends StatelessWidget {
+Color _appleBadgeColorForPath(String path) {
+  return switch (path) {
+    '/settings/player' => const Color(0xFFFF375F),
+    '/settings/danmaku' => const Color(0xFF64D2FF),
+    '/settings/keyboard' => const Color(0xFF8E8E93),
+    '/settings/plugin' => const Color(0xFFFF9F0A),
+    '/settings/download-settings' => const Color(0xFF30D158),
+    '/settings/theme' => const Color(0xFFBF5AF2),
+    '/settings/interface' => const Color(0xFF0A84FF),
+    '/settings/sync' => const Color(0xFF5E5CE6),
+    '/settings/proxy' => const Color(0xFF32ADE6),
+    '/settings/update' => const Color(0xFF34C759),
+    '/settings/storage' => const Color(0xFF636366),
+    '/settings/about' => const Color(0xFF48484A),
+    _ => const Color(0xFF0A84FF),
+  };
+}
+
+class _RailDestination extends StatefulWidget {
   const _RailDestination({
     required this.category,
     required this.selected,
@@ -365,7 +405,78 @@ class _RailDestination extends StatelessWidget {
   final VoidCallback onTap;
 
   @override
+  State<_RailDestination> createState() => _RailDestinationState();
+}
+
+class _RailDestinationState extends State<_RailDestination> {
+  bool _hovered = false;
+
+  @override
   Widget build(BuildContext context) {
+    final category = widget.category;
+    final selected = widget.selected;
+    final onTap = widget.onTap;
+
+    if (Platform.isWindows) {
+      final accent = AppleTvColors.accentFill(context);
+      final badgeColor = _appleBadgeColorForPath(category.path);
+      final bg = selected
+          ? accent
+          : (_hovered ? AppleTvColors.subtleHover(context) : Colors.transparent);
+      final fg = selected ? Colors.white : AppleTvColors.textPrimary(context);
+
+      return Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 1.5),
+        child: MouseRegion(
+          cursor: SystemMouseCursors.click,
+          onEnter: (_) => setState(() => _hovered = true),
+          onExit: (_) => setState(() => _hovered = false),
+          child: GestureDetector(
+            behavior: HitTestBehavior.opaque,
+            onTap: onTap,
+            child: AnimatedContainer(
+              duration: const Duration(milliseconds: 120),
+              height: 40,
+              padding: const EdgeInsets.symmetric(horizontal: 10),
+              decoration: ShapeDecoration(
+                color: bg,
+                shape: AppleSquircleBorder.circular(9),
+              ),
+              child: Row(
+                children: [
+                  Container(
+                    width: 26,
+                    height: 26,
+                    decoration: ShapeDecoration(
+                      color: selected
+                          ? Colors.white.withValues(alpha: 0.22)
+                          : badgeColor,
+                      shape: AppleSquircleBorder.circular(7),
+                    ),
+                    alignment: Alignment.center,
+                    child: Icon(category.icon, size: 15, color: Colors.white),
+                  ),
+                  const SizedBox(width: 11),
+                  Expanded(
+                    child: Text(
+                      category.label,
+                      style: TextStyle(
+                        fontSize: 13.5,
+                        fontWeight: selected ? FontWeight.w600 : FontWeight.w500,
+                        color: fg,
+                      ),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      );
+    }
+
     final colorScheme = Theme.of(context).colorScheme;
     final textTheme = Theme.of(context).textTheme;
     final foreground = selected

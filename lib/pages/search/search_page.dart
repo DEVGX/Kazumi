@@ -1,3 +1,4 @@
+import 'dart:io';
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
@@ -15,9 +16,11 @@ import 'package:kazumi/bean/widget/state_presentation.dart';
 import 'package:kazumi/modules/bangumi/bangumi_item.dart';
 import 'package:kazumi/pages/search/search_controller.dart';
 import 'package:kazumi/services/storage/storage.dart';
+import 'package:kazumi/utils/apple_squircle.dart';
 import 'package:kazumi/utils/constants.dart';
 import 'package:kazumi/utils/date_time.dart';
 import 'package:kazumi/utils/search_parser.dart';
+import 'package:kazumi/utils/win11_theme.dart';
 
 part 'search_filter_sheet.dart';
 part 'search_widgets.dart';
@@ -135,6 +138,84 @@ class _SearchPageState extends State<SearchPage> {
   }
 
   Widget _searchField() {
+    if (Platform.isWindows) {
+      return ValueListenableBuilder<TextEditingValue>(
+        valueListenable: _input,
+        builder: (context, value, child) => SizedBox(
+          height: 44,
+          child: TextField(
+            controller: _input,
+            focusNode: _inputFocus,
+            textInputAction: TextInputAction.search,
+            onSubmitted: _submit,
+            style: TextStyle(
+              fontSize: 14.5,
+              color: AppleTvColors.textPrimary(context),
+            ),
+            decoration: InputDecoration(
+              hintText: '搜索番剧名称',
+              hintStyle: TextStyle(
+                fontSize: 14.5,
+                color: AppleTvColors.textSecondary(context),
+              ),
+              prefixIcon: IconButton(
+                tooltip: '搜索',
+                onPressed: () => _submit(_input.text),
+                icon: Icon(
+                  Icons.search_rounded,
+                  size: 19,
+                  color: AppleTvColors.textSecondary(context),
+                ),
+              ),
+              suffixIcon: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  if (value.text.isNotEmpty || _hasSearched)
+                    IconButton(
+                      tooltip: '清空搜索',
+                      iconSize: 18,
+                      onPressed: _clearSearch,
+                      icon: const Icon(Icons.cancel_rounded),
+                    ),
+                  IconButton(
+                    tooltip: '以图搜番',
+                    iconSize: 19,
+                    onPressed: _imageSearch,
+                    icon: const Icon(Icons.image_search_rounded),
+                  ),
+                  const SizedBox(width: 4),
+                ],
+              ),
+              filled: true,
+              fillColor: AppleTvColors.controlFill(context),
+              contentPadding:
+                  const EdgeInsets.symmetric(horizontal: 12, vertical: 0),
+              border: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(12),
+                borderSide: BorderSide(
+                  color: AppleTvColors.glassBorder(context),
+                  width: 0.8,
+                ),
+              ),
+              enabledBorder: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(12),
+                borderSide: BorderSide(
+                  color: AppleTvColors.glassBorder(context),
+                  width: 0.8,
+                ),
+              ),
+              focusedBorder: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(12),
+                borderSide: BorderSide(
+                  color: AppleTvColors.accentFill(context),
+                  width: 1.5,
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+    }
     final colors = Theme.of(context).colorScheme;
     return ValueListenableBuilder<TextEditingValue>(
       valueListenable: _input,
@@ -179,19 +260,57 @@ class _SearchPageState extends State<SearchPage> {
   Widget _discovery() {
     final theme = Theme.of(context);
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-      Material(
-          type: MaterialType.transparency,
-          child: ListTile(
-            shape:
-                RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-            contentPadding:
-                const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
-            leading: const Icon(Icons.tune_rounded),
-            title: const Text('按条件查找'),
-            subtitle: const Text('题材、放送时间与评分'),
-            trailing: const Icon(Icons.chevron_right_rounded),
-            onTap: _showFilters,
-          )),
+      if (Platform.isWindows)
+        DecoratedBox(
+          decoration: ShapeDecoration(
+            color: AppleTvColors.cardBg(context),
+            shape: AppleSquircleBorder.circular(
+              14,
+              side: BorderSide(
+                color: AppleTvColors.glassBorder(context),
+                width: 0.8,
+              ),
+            ),
+          ),
+          child: Material(
+            type: MaterialType.transparency,
+            shape: AppleSquircleBorder.circular(14),
+            clipBehavior: Clip.antiAlias,
+            child: ListTile(
+              contentPadding:
+                  const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
+              leading: Container(
+                width: 30,
+                height: 30,
+                decoration: ShapeDecoration(
+                  color: AppleTvColors.accentFill(context),
+                  shape: AppleSquircleBorder.circular(8),
+                ),
+                alignment: Alignment.center,
+                child: const Icon(Icons.tune_rounded,
+                    size: 16, color: Colors.white),
+              ),
+              title: const Text('按条件查找'),
+              subtitle: const Text('题材、放送时间与评分'),
+              trailing: const Icon(Icons.chevron_right_rounded, size: 18),
+              onTap: _showFilters,
+            ),
+          ),
+        )
+      else
+        Material(
+            type: MaterialType.transparency,
+            child: ListTile(
+              shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(20)),
+              contentPadding:
+                  const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
+              leading: const Icon(Icons.tune_rounded),
+              title: const Text('按条件查找'),
+              subtitle: const Text('题材、放送时间与评分'),
+              trailing: const Icon(Icons.chevron_right_rounded),
+              onTap: _showFilters,
+            )),
       const SizedBox(height: 28),
       Observer(builder: (_) {
         final histories = _controller.searchHistories.toList();

@@ -7,6 +7,7 @@ import 'package:flutter_mobx/flutter_mobx.dart';
 import 'package:flutter_modular/flutter_modular.dart';
 import 'package:window_manager/window_manager.dart';
 
+import 'package:kazumi/bean/appbar/apple_tv_shell_chrome.dart';
 import 'package:kazumi/bean/appbar/drag_to_move_bar.dart' as dtb;
 import 'package:kazumi/bean/appbar/win11_shell_chrome.dart';
 import 'package:kazumi/bean/card/bangumi_info_card.dart';
@@ -371,13 +372,23 @@ class _InfoPageState extends State<InfoPage>
                 ),
                 automaticallyImplyLeading: false,
                 scrolledUnderElevation: 0.0,
+                leadingWidth: Platform.isWindows ? 60 : null,
                 leading: EmbeddedNativeControlArea(
-                  child: IconButton(
-                    onPressed: () {
-                      context.maybePop();
-                    },
-                    icon: Icon(Icons.arrow_back),
-                  ),
+                  child: Platform.isWindows
+                      ? Center(
+                          child: AppleLiquidGlassBackButton(
+                            overMedia: true,
+                            onPressed: () {
+                              context.maybePop();
+                            },
+                          ),
+                        )
+                      : IconButton(
+                          onPressed: () {
+                            context.maybePop();
+                          },
+                          icon: Icon(Icons.arrow_back),
+                        ),
                 ),
                 actions: [
                   if (innerBoxIsScrolled)

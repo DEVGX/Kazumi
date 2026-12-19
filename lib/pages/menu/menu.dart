@@ -230,47 +230,60 @@ class _ScaffoldMenu extends State<ScaffoldMenu> with RouteAware {
 
   Widget _win11Shell(BuildContext context, int selectedIndex) {
     final canvas = AppleTvColors.canvas(context);
+    final isPopular = selectedIndex == 0;
     return Win11ShellScope(
       active: true,
       child: Scaffold(
         backgroundColor: canvas,
-        body: Column(
+        body: Stack(
           children: [
-            AppleTvTopBar(
-              destinations: const [
-                AppleTvNavDestination(
-                  label: '推荐',
-                  icon: Icons.explore_outlined,
-                  selectedIcon: Icons.explore_rounded,
+            // Full-bleed content on Popular so hero artwork extends behind
+            // the floating Liquid Glass top bar; other tabs pad cleanly below.
+            Positioned.fill(
+              child: AnimatedPadding(
+                duration: const Duration(milliseconds: 180),
+                padding: EdgeInsets.only(top: isPopular ? 0 : 68),
+                child: NotificationListener<NavigationNotification>(
+                  onNotification: (notification) => !notification.canHandlePop,
+                  child: RouterOutlet(key: _outletKey),
                 ),
-                AppleTvNavDestination(
-                  label: '时间表',
-                  icon: Icons.calendar_today_outlined,
-                  selectedIcon: Icons.calendar_today_rounded,
-                ),
-                AppleTvNavDestination(
-                  label: '追番',
-                  icon: Icons.bookmark_border_rounded,
-                  selectedIcon: Icons.bookmark_rounded,
-                ),
-                AppleTvNavDestination(
-                  label: '我的',
-                  icon: Icons.person_outline_rounded,
-                  selectedIcon: Icons.person_rounded,
-                ),
-              ],
-              selectedIndex: selectedIndex,
-              onSelect: _selectDestination,
-              onSearch: () => context.pushNamed('/search/'),
-              onHistory: () => context.pushNamed('/settings/history/'),
-              onDownloads: () => context.pushNamed('/settings/download/'),
-              onRules: () => context.pushNamed('/settings/plugin/'),
-              onSettings: () => context.pushNamed('/settings/'),
+              ),
             ),
-            Expanded(
-              child: NotificationListener<NavigationNotification>(
-                onNotification: (notification) => !notification.canHandlePop,
-                child: RouterOutlet(key: _outletKey),
+            Positioned(
+              top: 0,
+              left: 0,
+              right: 0,
+              child: AppleTvTopBar(
+                overMedia: isPopular,
+                destinations: const [
+                  AppleTvNavDestination(
+                    label: '推荐',
+                    icon: Icons.explore_outlined,
+                    selectedIcon: Icons.explore_rounded,
+                  ),
+                  AppleTvNavDestination(
+                    label: '时间表',
+                    icon: Icons.calendar_today_outlined,
+                    selectedIcon: Icons.calendar_today_rounded,
+                  ),
+                  AppleTvNavDestination(
+                    label: '追番',
+                    icon: Icons.bookmark_border_rounded,
+                    selectedIcon: Icons.bookmark_rounded,
+                  ),
+                  AppleTvNavDestination(
+                    label: '我的',
+                    icon: Icons.person_outline_rounded,
+                    selectedIcon: Icons.person_rounded,
+                  ),
+                ],
+                selectedIndex: selectedIndex,
+                onSelect: _selectDestination,
+                onSearch: () => context.pushNamed('/search/'),
+                onHistory: () => context.pushNamed('/settings/history/'),
+                onDownloads: () => context.pushNamed('/settings/download/'),
+                onRules: () => context.pushNamed('/settings/plugin/'),
+                onSettings: () => context.pushNamed('/settings/'),
               ),
             ),
           ],

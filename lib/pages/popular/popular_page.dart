@@ -9,7 +9,6 @@ import 'package:kazumi/bean/widget/kazumi_menu.dart';
 import 'package:kazumi/modules/bangumi/bangumi_item.dart';
 import 'package:kazumi/pages/popular/popular_controller.dart';
 import 'package:kazumi/bean/card/bangumi_card.dart';
-import 'package:kazumi/utils/apple_squircle.dart';
 import 'package:kazumi/utils/constants.dart';
 import 'package:flutter_mobx/flutter_mobx.dart';
 import 'package:window_manager/window_manager.dart';
@@ -77,29 +76,36 @@ class _PopularPageState extends State<PopularPage> {
         controller: scrollController,
         slivers: [
           if (!isAppleTv) buildSliverAppBar(),
-          SliverToBoxAdapter(
-            child: Observer(
-              builder: (_) => AnimatedOpacity(
-                opacity: popularController.isLoadingMore ? 1.0 : 0.0,
-                duration: const Duration(milliseconds: 250),
-                child: popularController.isLoadingMore
-                    ? const LinearProgressIndicator(minHeight: 3)
-                    : SizedBox(height: isAppleTv ? 4 : 4),
+          if (!isAppleTv)
+            SliverToBoxAdapter(
+              child: Observer(
+                builder: (_) => AnimatedOpacity(
+                  opacity: popularController.isLoadingMore ? 1.0 : 0.0,
+                  duration: const Duration(milliseconds: 250),
+                  child: popularController.isLoadingMore
+                      ? const LinearProgressIndicator(minHeight: 3)
+                      : const SizedBox(height: 4),
+                ),
               ),
             ),
-          ),
-          // Apple TV editorial hierarchy: Spotlight Hero -> Top Rated Shelf -> New Releases Shelf -> Full Grid.
+          // Full-bleed tvOS Watch Now editorial layout: edge-to-edge hero under
+          // floating Liquid Glass nav -> curated horizontal shelves -> browse grid.
           if (isAppleTv)
             SliverToBoxAdapter(
               child: Observer(
                 builder: (_) {
                   if (popularController.isTimeOut) {
-                    return const SizedBox.shrink();
+                    return const SizedBox(height: 84);
                   }
                   final items = popularController.currentTag == ''
                       ? popularController.trendList
                       : popularController.bangumiList;
-                  if (items.isEmpty) return const SizedBox.shrink();
+                  if (items.isEmpty) {
+                    return const SizedBox(
+                      height: 360,
+                      child: Center(child: CircularProgressIndicator()),
+                    );
+                  }
 
                   final showCuratedShelves =
                       popularController.currentTag == '' && items.length >= 10;
@@ -117,35 +123,40 @@ class _PopularPageState extends State<PopularPage> {
                           .take(10)
                           .toList()
                       : const <BangumiItem>[];
+                  final sidePad =
+                      MediaQuery.sizeOf(context).width >= 1100 ? 44.0 : 32.0;
 
                   return Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
-                      AppleTvSpotlightBanner(
+                      AppleTvFullBleedHero(
                         items: items.take(5).toList(),
                         onOpen: (item) =>
                             context.pushNamed('/info/', arguments: item),
                       ),
+                      const SizedBox(height: 8),
                       if (topRated.length >= 4) ...[
                         _AppleTvShelf(
                           title: '高分精选',
                           subtitle: '口碑最高的当下佳作',
                           items: topRated,
+                          sidePadding: sidePad,
                           ranked: true,
                           alwaysShowRating: true,
                         ),
-                        const SizedBox(height: 28),
+                        const SizedBox(height: 32),
                       ],
                       if (latest.length >= 4) ...[
                         _AppleTvShelf(
                           title: '最新放送',
                           subtitle: '近期上线更新番剧',
                           items: latest,
+                          sidePadding: sidePad,
                         ),
-                        const SizedBox(height: 28),
+                        const SizedBox(height: 32),
                       ],
                       Padding(
-                        padding: const EdgeInsets.fromLTRB(32, 4, 32, 14),
+                        padding: EdgeInsets.fromLTRB(sidePad, 4, sidePad, 16),
                         child: Row(
                           children: [
                             Expanded(
@@ -157,9 +168,9 @@ class _PopularPageState extends State<PopularPage> {
                                         ? '探索全部'
                                         : popularController.currentTag,
                                     style: TextStyle(
-                                      fontSize: 22,
+                                      fontSize: 24,
                                       fontWeight: FontWeight.w700,
-                                      letterSpacing: -0.4,
+                                      letterSpacing: -0.5,
                                       color: AppleTvColors.textPrimary(context),
                                     ),
                                   ),
@@ -169,7 +180,7 @@ class _PopularPageState extends State<PopularPage> {
                                         ? '按热度浏览更多番剧'
                                         : '当前分类筛选结果',
                                     style: TextStyle(
-                                      fontSize: 13,
+                                      fontSize: 13.5,
                                       color:
                                           AppleTvColors.textSecondary(context),
                                     ),
@@ -224,18 +235,30 @@ class _PopularPageState extends State<PopularPage> {
           ),
         ],
       ),
-      floatingActionButton: FloatingActionButton(
-        tooltip: '返回顶部',
-        onPressed: () => scrollController.animateTo(0,
-            duration: const Duration(milliseconds: 350), curve: Curves.easeOut),
-        child: const Icon(Icons.arrow_upward_rounded),
-      ),
+      floatingActionButton: isAppleTv
+          ? AppleLiquidGlassCircleButton(
+              tooltip: '返回顶部',
+              icon: Icons.arrow_upward_rounded,
+              size: 42,
+              iconSize: 19,
+              onTap: () => scrollController.animateTo(
+                0,
+                duration: const Duration(milliseconds: 350),
+                curve: Curves.easeOutCubic,
+              ),
+            )
+          : FloatingActionButton(
+              tooltip: '返回顶部',
+              onPressed: () => scrollController.animateTo(0,
+                  duration: const Duration(milliseconds: 350),
+                  curve: Curves.easeOut),
+              child: const Icon(Icons.arrow_upward_rounded),
+            ),
     );
   }
 
   Widget _buildAppleTagFilter() {
     final isTrend = popularController.currentTag == '';
-    final isDark = AppleTvColors.isDark(context);
     return KazumiMenuButton(
       animated: true,
       style: const MenuStyle(
@@ -253,25 +276,10 @@ class _PopularPageState extends State<PopularPage> {
         cursor: SystemMouseCursors.click,
         child: GestureDetector(
           onTap: toggle,
-          child: Container(
+          child: AppleLiquidGlassSurface(
+            borderRadius: 999,
+            blurSigma: 20,
             padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
-            decoration: ShapeDecoration(
-              color: AppleTvColors.cardBg(context),
-              shape: AppleSquircleBorder.circular(
-                999,
-                side: BorderSide(
-                  color: AppleTvColors.glassBorder(context),
-                  width: 0.8,
-                ),
-              ),
-              shadows: [
-                BoxShadow(
-                  color: Colors.black.withValues(alpha: isDark ? 0.25 : 0.05),
-                  blurRadius: 10,
-                  offset: const Offset(0, 3),
-                ),
-              ],
-            ),
             child: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
@@ -471,6 +479,7 @@ class _AppleTvShelf extends StatefulWidget {
     required this.title,
     required this.subtitle,
     required this.items,
+    this.sidePadding = 32.0,
     this.ranked = false,
     this.alwaysShowRating = false,
   });
@@ -478,6 +487,7 @@ class _AppleTvShelf extends StatefulWidget {
   final String title;
   final String subtitle;
   final List<BangumiItem> items;
+  final double sidePadding;
   final bool ranked;
   final bool alwaysShowRating;
 
@@ -511,7 +521,6 @@ class _AppleTvShelfState extends State<_AppleTvShelf> {
     const cardWidth = 176.0;
     const spacing = 18.0;
     final shelfHeight = cardWidth / 0.65 + 56.0;
-    final isDark = AppleTvColors.isDark(context);
 
     return MouseRegion(
       onEnter: (_) => setState(() => _hovered = true),
@@ -520,7 +529,8 @@ class _AppleTvShelfState extends State<_AppleTvShelf> {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Padding(
-            padding: const EdgeInsets.fromLTRB(32, 0, 32, 12),
+            padding: EdgeInsets.fromLTRB(
+                widget.sidePadding, 0, widget.sidePadding, 14),
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.end,
               children: [
@@ -531,9 +541,9 @@ class _AppleTvShelfState extends State<_AppleTvShelf> {
                       Text(
                         widget.title,
                         style: TextStyle(
-                          fontSize: 22,
+                          fontSize: 24,
                           fontWeight: FontWeight.w700,
-                          letterSpacing: -0.4,
+                          letterSpacing: -0.5,
                           color: AppleTvColors.textPrimary(context),
                         ),
                       ),
@@ -541,7 +551,7 @@ class _AppleTvShelfState extends State<_AppleTvShelf> {
                       Text(
                         widget.subtitle,
                         style: TextStyle(
-                          fontSize: 13,
+                          fontSize: 13.5,
                           color: AppleTvColors.textSecondary(context),
                         ),
                       ),
@@ -550,19 +560,23 @@ class _AppleTvShelfState extends State<_AppleTvShelf> {
                 ),
                 AnimatedOpacity(
                   duration: const Duration(milliseconds: 160),
-                  opacity: _hovered ? 1.0 : 0.45,
+                  opacity: _hovered ? 1.0 : 0.65,
                   child: Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      _ShelfNavButton(
+                      AppleLiquidGlassCircleButton(
+                        tooltip: '向左滚动',
                         icon: Icons.chevron_left_rounded,
-                        isDark: isDark,
+                        size: 32,
+                        iconSize: 18,
                         onTap: () => _scrollBy(-(cardWidth + spacing) * 3),
                       ),
                       const SizedBox(width: 8),
-                      _ShelfNavButton(
+                      AppleLiquidGlassCircleButton(
+                        tooltip: '向右滚动',
                         icon: Icons.chevron_right_rounded,
-                        isDark: isDark,
+                        size: 32,
+                        iconSize: 18,
                         onTap: () => _scrollBy((cardWidth + spacing) * 3),
                       ),
                     ],
@@ -576,7 +590,8 @@ class _AppleTvShelfState extends State<_AppleTvShelf> {
             child: ListView.separated(
               controller: _scrollController,
               scrollDirection: Axis.horizontal,
-              padding: const EdgeInsets.symmetric(horizontal: 32, vertical: 6),
+              padding: EdgeInsets.symmetric(
+                  horizontal: widget.sidePadding, vertical: 8),
               itemCount: widget.items.length,
               separatorBuilder: (_, __) => const SizedBox(width: spacing),
               itemBuilder: (context, index) => SizedBox(
@@ -590,46 +605,6 @@ class _AppleTvShelfState extends State<_AppleTvShelf> {
             ),
           ),
         ],
-      ),
-    );
-  }
-}
-
-class _ShelfNavButton extends StatelessWidget {
-  const _ShelfNavButton({
-    required this.icon,
-    required this.isDark,
-    required this.onTap,
-  });
-
-  final IconData icon;
-  final bool isDark;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    return MouseRegion(
-      cursor: SystemMouseCursors.click,
-      child: GestureDetector(
-        onTap: onTap,
-        child: Container(
-          width: 30,
-          height: 30,
-          decoration: BoxDecoration(
-            color: AppleTvColors.controlFill(context),
-            shape: BoxShape.circle,
-            border: Border.all(
-              color: AppleTvColors.glassBorder(context),
-              width: 0.7,
-            ),
-          ),
-          alignment: Alignment.center,
-          child: Icon(
-            icon,
-            size: 18,
-            color: isDark ? Colors.white : Colors.black,
-          ),
-        ),
       ),
     );
   }

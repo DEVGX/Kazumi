@@ -1,7 +1,10 @@
+import 'dart:io';
 import 'package:flutter/material.dart';
 
 import 'package:kazumi/bean/widget/content_section.dart';
 import 'package:kazumi/bean/widget/split_list_row.dart';
+import 'package:kazumi/utils/apple_squircle.dart';
+import 'package:kazumi/utils/win11_theme.dart';
 
 enum _TileKind { plain, toggle, radio }
 
@@ -132,7 +135,11 @@ class _TileLabel extends StatelessWidget {
     return Row(
       children: [
         if (leading != null) ...[
-          Icon(leading, size: 24, color: secondary),
+          Icon(
+            leading,
+            size: Platform.isWindows ? 19 : 24,
+            color: secondary,
+          ),
           const SizedBox(width: 12),
         ],
         Expanded(
@@ -183,16 +190,23 @@ class SettingsCategoryTile extends StatelessWidget {
         child: Row(
           children: [
             Container(
-              width: 36,
-              height: 36,
-              decoration: BoxDecoration(
-                color: colorScheme.secondaryContainer,
-                shape: BoxShape.circle,
-              ),
+              width: Platform.isWindows ? 30 : 36,
+              height: Platform.isWindows ? 30 : 36,
+              decoration: Platform.isWindows
+                  ? ShapeDecoration(
+                      color: AppleTvColors.accentFill(context),
+                      shape: AppleSquircleBorder.circular(8),
+                    )
+                  : BoxDecoration(
+                      color: colorScheme.secondaryContainer,
+                      shape: BoxShape.circle,
+                    ),
               child: Icon(
                 icon,
-                size: 18,
-                color: colorScheme.onSecondaryContainer,
+                size: Platform.isWindows ? 16 : 18,
+                color: Platform.isWindows
+                    ? Colors.white
+                    : colorScheme.onSecondaryContainer,
               ),
             ),
             const SizedBox(width: 12),
@@ -270,13 +284,18 @@ class SettingsSliderTile extends StatelessWidget {
                 padding:
                     const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
                 decoration: BoxDecoration(
-                  color: colorScheme.secondaryContainer,
-                  borderRadius: BorderRadius.circular(8),
+                  color: Platform.isWindows
+                      ? AppleTvColors.controlFill(context)
+                      : colorScheme.secondaryContainer,
+                  borderRadius: BorderRadius.circular(Platform.isWindows ? 999 : 8),
                 ),
                 child: Text(
                   valueLabel,
                   style: textTheme.labelMedium?.copyWith(
-                    color: colorScheme.onSecondaryContainer,
+                    color: Platform.isWindows
+                        ? AppleTvColors.textPrimary(context)
+                        : colorScheme.onSecondaryContainer,
+                    fontWeight: FontWeight.w600,
                     fontFeatures: const [FontFeature.tabularFigures()],
                   ),
                 ),

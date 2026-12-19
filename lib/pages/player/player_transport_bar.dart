@@ -1,8 +1,7 @@
 import 'dart:io';
-import 'dart:ui';
 
 import 'package:flutter/material.dart';
-import 'package:kazumi/utils/apple_squircle.dart';
+import 'package:kazumi/bean/appbar/apple_tv_shell_chrome.dart';
 
 enum PlayerTimeLabelPlacement {
   aboveProgress,
@@ -88,44 +87,16 @@ class PlayerTransportBar extends StatelessWidget {
 
     if (!Platform.isWindows) return content;
 
-    // Apple TV floating frosted-glass capsule control bar (cubic Bézier squircle).
-    final highContrast = MediaQuery.highContrastOf(context);
-    final glassBox = DecoratedBox(
-      decoration: ShapeDecoration(
-        color: highContrast
-            ? const Color(0xFF141416)
-            : const Color(0xFF141416).withValues(alpha: 0.64),
-        shape: AppleSquircleBorder.circular(
-          18,
-          side: BorderSide(
-            color: Colors.white.withValues(alpha: highContrast ? 0.36 : 0.14),
-            width: highContrast ? 1.2 : 0.9,
-          ),
-        ),
-        shadows: [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: 0.42),
-            blurRadius: 22,
-            offset: const Offset(0, 8),
-          ),
-        ],
-      ),
-      child: Padding(
-        padding: const EdgeInsets.fromLTRB(8, 10, 8, 4),
+    // Stronger Apple TV Liquid Glass floating transport bar.
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(22, 0, 22, 16),
+      child: AppleLiquidGlassSurface(
+        borderRadius: 20,
+        blurSigma: 26,
+        overMedia: true,
+        padding: const EdgeInsets.fromLTRB(10, 10, 10, 4),
         child: content,
       ),
-    );
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(20, 0, 20, 14),
-      child: highContrast
-          ? glassBox
-          : AppleSquircleClip(
-              radius: 18,
-              child: BackdropFilter(
-                filter: ImageFilter.blur(sigmaX: 16, sigmaY: 16),
-                child: glassBox,
-              ),
-            ),
     );
   }
 }

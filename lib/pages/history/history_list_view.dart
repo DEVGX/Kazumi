@@ -1,3 +1,4 @@
+import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:kazumi/bean/widget/empty_state_widget.dart';
@@ -5,6 +6,7 @@ import 'package:kazumi/bean/widget/split_list_row.dart';
 import 'package:kazumi/bean/widget/state_presentation.dart';
 import 'package:kazumi/modules/history/history_module.dart';
 import 'package:kazumi/pages/history/history_list_query.dart';
+import 'package:kazumi/utils/win11_theme.dart';
 
 class HistoryListView extends StatefulWidget {
   const HistoryListView({
@@ -132,10 +134,14 @@ class _HistoryListViewState extends State<HistoryListView> {
                                       icon: const Icon(Icons.close_rounded),
                                     ),
                               filled: true,
-                              fillColor: colors.surfaceContainerHigh,
-                              constraints: const BoxConstraints(minHeight: 56),
-                              contentPadding: const EdgeInsets.symmetric(
-                                  horizontal: 20, vertical: 16),
+                              fillColor: Platform.isWindows
+                                  ? AppleTvColors.controlFill(context)
+                                  : colors.surfaceContainerHigh,
+                              constraints: BoxConstraints(
+                                  minHeight: Platform.isWindows ? 40 : 56),
+                              contentPadding: EdgeInsets.symmetric(
+                                  horizontal: Platform.isWindows ? 14 : 20,
+                                  vertical: Platform.isWindows ? 10 : 16),
                               border: searchBorder,
                               enabledBorder: searchBorder,
                               focusedBorder: searchBorder.copyWith(

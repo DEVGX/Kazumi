@@ -265,13 +265,27 @@ class _PluginViewPageState extends State<PluginViewPage> {
                                 onPressed: _add,
                                 icon: const Icon(Icons.add_rounded),
                                 label: const Text('添加规则')),
-                            FilledButton.tonalIcon(
-                                style: FilledButton.styleFrom(
-                                    minimumSize: const Size(120, 48)),
-                                onPressed: () =>
-                                    context.pushNamed('/settings/plugin/shop'),
-                                icon: const Icon(Icons.travel_explore_rounded),
-                                label: const Text('规则仓库')),
+                            Platform.isWindows
+                                ? OutlinedButton.icon(
+                                    style: OutlinedButton.styleFrom(
+                                      minimumSize: const Size(116, 40),
+                                      shape: const StadiumBorder(),
+                                    ),
+                                    onPressed: () => context
+                                        .pushNamed('/settings/plugin/shop'),
+                                    icon: const Icon(
+                                        Icons.travel_explore_rounded,
+                                        size: 17),
+                                    label: const Text('规则仓库'),
+                                  )
+                                : FilledButton.tonalIcon(
+                                    style: FilledButton.styleFrom(
+                                        minimumSize: const Size(120, 48)),
+                                    onPressed: () => context
+                                        .pushNamed('/settings/plugin/shop'),
+                                    icon: const Icon(
+                                        Icons.travel_explore_rounded),
+                                    label: const Text('规则仓库')),
                           ],
                         ),
                         const SizedBox(height: 20),
