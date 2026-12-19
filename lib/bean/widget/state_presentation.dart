@@ -1,4 +1,7 @@
+import 'dart:io';
 import 'package:flutter/material.dart';
+import 'package:kazumi/utils/apple_squircle.dart';
+import 'package:kazumi/utils/win11_theme.dart';
 import 'package:material_new_shapes/material_new_shapes.dart';
 
 class StateIconBadge extends StatelessWidget {
@@ -23,16 +26,28 @@ class StateIconBadge extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => ExcludeSemantics(
-        child: ClipPath(
-          clipper: _StateShapeClipper(shape ?? MaterialShapes.cookie4Sided),
-          child: ColoredBox(
-            color: backgroundColor,
-            child: SizedBox.square(
-              dimension: size,
-              child: Icon(icon, size: iconSize, color: foregroundColor),
-            ),
-          ),
-        ),
+        child: Platform.isWindows
+            ? DecoratedBox(
+                decoration: ShapeDecoration(
+                  color: backgroundColor,
+                  shape: AppleSquircleBorder.circular(size * 0.26),
+                ),
+                child: SizedBox.square(
+                  dimension: size,
+                  child: Icon(icon, size: iconSize, color: foregroundColor),
+                ),
+              )
+            : ClipPath(
+                clipper:
+                    _StateShapeClipper(shape ?? MaterialShapes.cookie4Sided),
+                child: ColoredBox(
+                  color: backgroundColor,
+                  child: SizedBox.square(
+                    dimension: size,
+                    child: Icon(icon, size: iconSize, color: foregroundColor),
+                  ),
+                ),
+              ),
       );
 }
 
@@ -77,6 +92,19 @@ class StateActionButton extends StatelessWidget {
 
   /// Round at rest and squarer while pressed; [medium] is the 56dp size.
   static ButtonStyle styleOf(BuildContext context, {bool medium = false}) {
+    if (Platform.isWindows) {
+      return ButtonStyle(
+        elevation: const WidgetStatePropertyAll(0),
+        minimumSize: WidgetStatePropertyAll(Size(64, medium ? 44 : 38)),
+        padding: WidgetStatePropertyAll(
+          EdgeInsets.symmetric(horizontal: medium ? 22 : 16, vertical: 8),
+        ),
+        shape: const WidgetStatePropertyAll(StadiumBorder()),
+        animationDuration: MediaQuery.disableAnimationsOf(context)
+            ? Duration.zero
+            : const Duration(milliseconds: 140),
+      );
+    }
     return ButtonStyle(
       minimumSize: WidgetStatePropertyAll(Size(64, medium ? 56 : 48)),
       padding: WidgetStatePropertyAll(
@@ -94,11 +122,29 @@ class StateActionButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final button = _tonal ? FilledButton.tonalIcon : FilledButton.icon;
+    final button = _tonal && !Platform.isWindows
+        ? FilledButton.tonalIcon
+        : FilledButton.icon;
+    final tonalStyle = _tonal && Platform.isWindows
+        ? styleOf(context).copyWith(
+            backgroundColor: WidgetStatePropertyAll(
+              AppleTvColors.controlFill(context),
+            ),
+            foregroundColor: WidgetStatePropertyAll(
+              AppleTvColors.textPrimary(context),
+            ),
+            side: WidgetStatePropertyAll(
+              BorderSide(
+                color: AppleTvColors.glassBorder(context),
+                width: 0.7,
+              ),
+            ),
+          )
+        : styleOf(context);
     final label = Text(text, textAlign: TextAlign.center);
     return button(
       onPressed: onPressed,
-      style: styleOf(context),
+      style: tonalStyle,
       icon: icon == null ? null : Icon(icon, size: 20),
       label: reserveText == null
           ? label

@@ -506,12 +506,43 @@ class _InfoPageState extends State<InfoPage>
           );
         }),
       ),
-      floatingActionButton: FloatingActionButton.extended(
-        tooltip: '开始观看',
-        onPressed: _startWatching,
-        label: const Text('开始观看'),
-        icon: const Icon(Icons.play_arrow_rounded),
-      ),
+      floatingActionButton: Platform.isWindows
+          ? Padding(
+              padding: const EdgeInsets.only(right: 8, bottom: 8),
+              child: FilledButton.icon(
+                style: FilledButton.styleFrom(
+                  backgroundColor: Theme.of(context).brightness ==
+                          Brightness.dark
+                      ? Colors.white
+                      : const Color(0xFF1D1D1F),
+                  foregroundColor: Theme.of(context).brightness ==
+                          Brightness.dark
+                      ? Colors.black
+                      : Colors.white,
+                  elevation: 10,
+                  shadowColor: Colors.black.withValues(alpha: 0.45),
+                  minimumSize: const Size(148, 46),
+                  padding: const EdgeInsets.symmetric(horizontal: 24),
+                  shape: const StadiumBorder(),
+                ),
+                onPressed: _startWatching,
+                icon: const Icon(Icons.play_arrow_rounded, size: 22),
+                label: const Text(
+                  '开始观看',
+                  style: TextStyle(
+                    fontSize: 15,
+                    height: 1.0,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+              ),
+            )
+          : FloatingActionButton.extended(
+              tooltip: '开始观看',
+              onPressed: _startWatching,
+              label: const Text('开始观看'),
+              icon: const Icon(Icons.play_arrow_rounded),
+            ),
     );
   }
 }

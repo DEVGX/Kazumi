@@ -1,5 +1,7 @@
+import 'dart:io';
 import 'dart:math' as math;
 
+import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/physics.dart';
 import 'package:material_new_shapes/material_new_shapes.dart';
@@ -45,6 +47,20 @@ class _LoadingIndicatorState extends State<LoadingIndicator>
 
   @override
   Widget build(BuildContext context) {
+    if (Platform.isWindows) {
+      return Semantics(
+        label: widget.semanticsLabel,
+        child: SizedBox.square(
+          dimension: widget.size,
+          child: Center(
+            child: CupertinoActivityIndicator(
+              radius: (widget.size * 0.28).clamp(8.0, 18.0),
+              color: widget.color,
+            ),
+          ),
+        ),
+      );
+    }
     return Semantics(
       label: widget.semanticsLabel,
       child: RepaintBoundary(

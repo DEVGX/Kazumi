@@ -428,23 +428,62 @@ ThemeData buildAppTheme({
       ),
     ),
     floatingActionButtonTheme: FloatingActionButtonThemeData(
-      elevation: 8,
-      highlightElevation: 4,
-      backgroundColor:
-          isDark ? const Color(0xFF28282B).withValues(alpha: 0.90) : Colors.white.withValues(alpha: 0.92),
-      foregroundColor: textPrimary,
-      shape: CircleBorder(side: BorderSide(color: stroke, width: 0.9)),
-      sizeConstraints: const BoxConstraints.tightFor(width: 44, height: 44),
+      elevation: 10,
+      highlightElevation: 6,
+      backgroundColor: isDark ? Colors.white : const Color(0xFF1D1D1F),
+      foregroundColor: isDark ? Colors.black : Colors.white,
+      shape: const StadiumBorder(),
+      extendedSizeConstraints: const BoxConstraints(minHeight: 46),
+      extendedPadding:
+          const EdgeInsets.symmetric(horizontal: 22, vertical: 12),
+      extendedTextStyle: textTheme.labelLarge?.copyWith(
+        fontSize: 15,
+        fontWeight: FontWeight.w700,
+        height: 1.0,
+      ),
     ),
     chipTheme: baseTheme.chipTheme.copyWith(
       backgroundColor: isDark
           ? Colors.white.withValues(alpha: 0.08)
           : Colors.black.withValues(alpha: 0.05),
-      selectedColor: isDark ? Colors.white : Colors.black,
-      side: BorderSide(color: stroke, width: 0.8),
+      selectedColor: isDark ? Colors.white : const Color(0xFF1D1D1F),
+      secondarySelectedColor: isDark ? Colors.white : const Color(0xFF1D1D1F),
+      checkmarkColor: isDark ? Colors.black : Colors.white,
+      iconTheme: IconThemeData(
+        size: 16,
+        color: textSecondary,
+      ),
+      side: WidgetStateBorderSide.resolveWith((states) {
+        if (states.contains(WidgetState.selected)) {
+          return BorderSide.none;
+        }
+        return BorderSide(color: stroke, width: 0.8);
+      }),
       shape: const StadiumBorder(),
-      labelStyle: textTheme.bodySmall?.copyWith(color: textPrimary),
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+      labelStyle: WidgetStateTextStyle.resolveWith((states) {
+        final base = textTheme.bodySmall ?? const TextStyle(fontSize: 12);
+        if (states.contains(WidgetState.selected)) {
+          return base.copyWith(
+            fontWeight: FontWeight.w700,
+            color: isDark ? Colors.black : Colors.white,
+          );
+        }
+        if (states.contains(WidgetState.disabled)) {
+          return base.copyWith(
+            fontWeight: FontWeight.w500,
+            color: textSecondary.withValues(alpha: 0.5),
+          );
+        }
+        return base.copyWith(
+          fontWeight: FontWeight.w600,
+          color: textPrimary,
+        );
+      }),
+      secondaryLabelStyle: textTheme.bodySmall?.copyWith(
+        fontWeight: FontWeight.w700,
+        color: isDark ? Colors.black : Colors.white,
+      ),
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
     ),
     inputDecorationTheme: InputDecorationTheme(
       filled: true,

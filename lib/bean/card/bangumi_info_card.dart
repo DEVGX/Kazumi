@@ -1,7 +1,10 @@
+import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter_rating_bar/flutter_rating_bar.dart';
 import 'package:kazumi/bean/widget/collect_button.dart';
+import 'package:kazumi/utils/apple_squircle.dart';
 import 'package:kazumi/utils/constants.dart';
+import 'package:kazumi/utils/win11_theme.dart';
 import 'package:kazumi/modules/bangumi/bangumi_item.dart';
 import 'package:kazumi/bean/card/network_img_layer.dart';
 import 'package:kazumi/bean/card/bangumi_rating_chart.dart';
@@ -36,7 +39,10 @@ class BangumiInfoCardV extends StatelessWidget {
                 : (bangumiItem.nameCn),
             maxLines: 2,
             overflow: TextOverflow.ellipsis,
-            style: Theme.of(context).textTheme.headlineSmall,
+            style: Theme.of(context).textTheme.headlineSmall?.copyWith(
+                  fontWeight: Platform.isWindows ? FontWeight.w800 : null,
+                  letterSpacing: Platform.isWindows ? -0.5 : null,
+                ),
           ),
           SizedBox(height: 16),
           Expanded(
@@ -54,13 +60,48 @@ class BangumiInfoCardV extends StatelessWidget {
                         flightShuttleBuilder:
                             NetworkImgLayer.heroFlightShuttleBuilder,
                         tag: bangumiItem.id,
-                        child: NetworkImgLayer(
-                          src: bangumiItem.images['large'] ?? '',
-                          width: maxWidth,
-                          height: maxHeight,
-                          fadeInDuration: const Duration(milliseconds: 0),
-                          fadeOutDuration: const Duration(milliseconds: 0),
-                        ),
+                        child: Platform.isWindows
+                            ? DecoratedBox(
+                                decoration: ShapeDecoration(
+                                  shape: AppleSquircleBorder.circular(
+                                    14,
+                                    side: BorderSide(
+                                      color:
+                                          AppleTvColors.glassBorder(context),
+                                      width: 0.8,
+                                    ),
+                                  ),
+                                  shadows: [
+                                    BoxShadow(
+                                      color:
+                                          Colors.black.withValues(alpha: 0.48),
+                                      blurRadius: 24,
+                                      offset: const Offset(0, 12),
+                                    ),
+                                  ],
+                                ),
+                                child: AppleSquircleClip(
+                                  radius: 13.5,
+                                  child: NetworkImgLayer(
+                                    src: bangumiItem.images['large'] ?? '',
+                                    width: maxWidth,
+                                    height: maxHeight,
+                                    borderRadius: BorderRadius.zero,
+                                    fadeInDuration:
+                                        const Duration(milliseconds: 0),
+                                    fadeOutDuration:
+                                        const Duration(milliseconds: 0),
+                                  ),
+                                ),
+                              )
+                            : NetworkImgLayer(
+                                src: bangumiItem.images['large'] ?? '',
+                                width: maxWidth,
+                                height: maxHeight,
+                                fadeInDuration: const Duration(milliseconds: 0),
+                                fadeOutDuration:
+                                    const Duration(milliseconds: 0),
+                              ),
                       );
                     }),
                   ),
@@ -94,9 +135,15 @@ class BangumiInfoCardV extends StatelessWidget {
                                         : bangumiItem.airDate,
                                     style: TextStyle(
                                       fontSize: 20,
-                                      fontWeight: FontWeight.bold,
-                                      color:
-                                          Theme.of(context).colorScheme.primary,
+                                      fontWeight: FontWeight.w700,
+                                      fontFeatures: const [
+                                        FontFeature.tabularFigures(),
+                                      ],
+                                      color: Platform.isWindows
+                                          ? AppleTvColors.textPrimary(context)
+                                          : Theme.of(context)
+                                              .colorScheme
+                                              .primary,
                                     ),
                                   ),
                                   SizedBox(height: 8),

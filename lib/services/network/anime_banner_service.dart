@@ -139,8 +139,20 @@ query ($search: String) {
       };
       if (!_isPlausibleMatch(search, merged)) return null;
       final cover = attrs['coverImage'] as Map<String, dynamic>?;
+      if (cover == null) return null;
+      // Reject small or non-panoramic images so hero banners stay sharp & unified.
+      final dims = (cover['meta'] as Map<String, dynamic>?)?['dimensions']
+          as Map<String, dynamic>?;
+      final largeDim = dims?['large'] as Map<String, dynamic>?;
+      if (largeDim != null) {
+        final w = (largeDim['width'] as num?)?.toDouble() ?? 0;
+        final h = (largeDim['height'] as num?)?.toDouble() ?? 0;
+        if (w < 1000 || h <= 0 || (w / h) < 1.8) {
+          return null;
+        }
+      }
       final url =
-          (cover?['large'] ?? cover?['original'] ?? cover?['small']) as String?;
+          (cover['large'] ?? cover['original'] ?? cover['small']) as String?;
       if (url == null || !url.startsWith('https://')) return null;
       return url;
     } catch (_) {

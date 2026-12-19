@@ -1,5 +1,8 @@
+import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:kazumi/plugins/api_rule_config.dart';
+import 'package:kazumi/utils/apple_squircle.dart';
+import 'package:kazumi/utils/win11_theme.dart';
 
 abstract final class RuleModeText {
   static const xpath = 'XPath';
@@ -38,6 +41,73 @@ class RulePageIntro extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final colors = theme.colorScheme;
+    if (Platform.isWindows) {
+      return DecoratedBox(
+        decoration: ShapeDecoration(
+          color: AppleTvColors.cardBg(context),
+          shape: AppleSquircleBorder.circular(
+            18,
+            side: BorderSide(
+              color: AppleTvColors.glassBorder(context),
+              width: 0.7,
+            ),
+          ),
+        ),
+        child: Padding(
+          padding: const EdgeInsets.all(22),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.center,
+                children: [
+                  Container(
+                    width: 42,
+                    height: 42,
+                    decoration: ShapeDecoration(
+                      color: const Color(0xFFFF9F0A),
+                      shape: AppleSquircleBorder.circular(11),
+                    ),
+                    alignment: Alignment.center,
+                    child: Icon(icon, size: 22, color: Colors.white),
+                  ),
+                  const SizedBox(width: 14),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          title,
+                          style: TextStyle(
+                            fontSize: 22,
+                            fontWeight: FontWeight.w700,
+                            letterSpacing: -0.4,
+                            color: AppleTvColors.textPrimary(context),
+                          ),
+                        ),
+                        const SizedBox(height: 2),
+                        Text(
+                          description,
+                          style: TextStyle(
+                            fontSize: 13.5,
+                            color: AppleTvColors.textSecondary(context),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+              if (actions.isNotEmpty) ...[
+                const SizedBox(height: 18),
+                Wrap(spacing: 10, runSpacing: 10, children: actions),
+              ],
+            ],
+          ),
+        ),
+      );
+    }
+
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.all(24),
@@ -89,9 +159,20 @@ class RuleSection extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final isAppleTv = Platform.isWindows;
     return Material(
-      color: theme.colorScheme.surfaceContainerLow,
-      borderRadius: BorderRadius.circular(28),
+      color: isAppleTv
+          ? AppleTvColors.cardBg(context)
+          : theme.colorScheme.surfaceContainerLow,
+      shape: isAppleTv
+          ? AppleSquircleBorder.circular(
+              16,
+              side: BorderSide(
+                color: AppleTvColors.glassBorder(context),
+                width: 0.7,
+              ),
+            )
+          : RoundedRectangleBorder(borderRadius: BorderRadius.circular(28)),
       clipBehavior: Clip.antiAlias,
       child: Padding(
         padding: const EdgeInsets.all(20),
@@ -100,21 +181,36 @@ class RuleSection extends StatelessWidget {
           children: [
             Row(children: [
               if (icon != null) ...[
-                Icon(icon, color: theme.colorScheme.primary),
-                const SizedBox(width: 12),
+                Icon(icon,
+                    size: isAppleTv ? 19 : 24,
+                    color: isAppleTv
+                        ? AppleTvColors.accentText(context)
+                        : theme.colorScheme.primary),
+                const SizedBox(width: 10),
               ],
               Expanded(
-                  child: Text(title,
-                      style: theme.textTheme.titleLarge
-                          ?.copyWith(fontWeight: FontWeight.w600))),
+                child: Text(
+                  title,
+                  style: theme.textTheme.titleLarge?.copyWith(
+                    fontSize: isAppleTv ? 17 : null,
+                    fontWeight: FontWeight.w700,
+                    letterSpacing: isAppleTv ? -0.2 : null,
+                  ),
+                ),
+              ),
             ]),
             if (description != null) ...[
-              const SizedBox(height: 6),
-              Text(description!,
-                  style: theme.textTheme.bodyMedium
-                      ?.copyWith(color: theme.colorScheme.onSurfaceVariant)),
+              const SizedBox(height: 4),
+              Text(
+                description!,
+                style: theme.textTheme.bodyMedium?.copyWith(
+                  color: isAppleTv
+                      ? AppleTvColors.textSecondary(context)
+                      : theme.colorScheme.onSurfaceVariant,
+                ),
+              ),
             ],
-            const SizedBox(height: 24),
+            SizedBox(height: isAppleTv ? 18 : 24),
             child,
           ],
         ),
@@ -126,6 +222,33 @@ class RuleSection extends StatelessWidget {
 InputDecoration ruleInputDecoration(BuildContext context,
     {String? label, String? hint, Widget? prefix, Widget? suffix}) {
   final colors = Theme.of(context).colorScheme;
+  final isAppleTv = Platform.isWindows;
+  if (isAppleTv) {
+    final border = OutlineInputBorder(
+      borderRadius: BorderRadius.circular(11),
+      borderSide: BorderSide(
+        color: AppleTvColors.glassBorder(context),
+        width: 0.7,
+      ),
+    );
+    return InputDecoration(
+      labelText: label,
+      hintText: hint,
+      prefixIcon: prefix,
+      suffixIcon: suffix,
+      filled: true,
+      fillColor: AppleTvColors.controlFill(context),
+      contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+      border: border,
+      enabledBorder: border,
+      focusedBorder: border.copyWith(
+        borderSide: BorderSide(
+          color: AppleTvColors.accentFill(context),
+          width: 1.4,
+        ),
+      ),
+    );
+  }
   return InputDecoration(
     labelText: label,
     hintText: hint,

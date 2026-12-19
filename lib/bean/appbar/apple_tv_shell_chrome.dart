@@ -792,373 +792,405 @@ class _AppleTvFullBleedHeroState extends State<AppleTvFullBleedHero> {
     final hasWideBanner = bannerUrl != null && bannerUrl.isNotEmpty;
     final posterUrl = item.images['large'] ?? '';
     final title = item.nameCn.trim().isNotEmpty ? item.nameCn : item.name;
-    final subtitle = item.name.trim() != title.trim() ? item.name.trim() : '';
-    final summary = item.summary.trim().replaceAll(RegExp(r'\s+'), ' ');
-    final tags = item.tags.take(3).map((t) => t.name).toList();
+    final originalName =
+        item.name.trim() != title.trim() ? item.name.trim() : '';
+    final metaLine = [
+      if (originalName.isNotEmpty) originalName,
+      if (item.airDate.trim().isNotEmpty) '${item.airDate.trim()} 首播',
+    ].join('  ·  ');
+    final rawSummary = item.summary.trim().replaceAll(RegExp(r'\s+'), ' ');
+    final summary = rawSummary.isNotEmpty ? rawSummary : '暂无简介';
+    final tags = item.tags
+        .map((t) => t.name.trim())
+        .where((name) => name.isNotEmpty)
+        .take(2)
+        .toList();
     final size = MediaQuery.sizeOf(context);
     final canvas = AppleTvColors.canvas(context);
     final isDark = AppleTvColors.isDark(context);
-    final showSidePoster = !hasWideBanner && size.width >= 820;
-    final heroHeight = (size.height * 0.68).clamp(480.0, 620.0);
-    final posterHeight = (heroHeight - 210.0).clamp(250.0, 360.0);
+    // Keep a consistent silhouette with the floating right poster on EVERY slide
+    // so switching between widescreen-matched and fallback items never jumps.
+    final showSidePoster = size.width >= 820;
+    // Integer logical pixel height avoids fractional DPR anti-alias 1px seams.
+    final heroHeight = (size.height * 0.66).clamp(480.0, 600.0).roundToDouble();
+    final posterHeight =
+        (heroHeight - 210.0).clamp(250.0, 350.0).roundToDouble();
     final disableMotion = MediaQuery.disableAnimationsOf(context);
 
     return MouseRegion(
       onEnter: (_) => setState(() => _hovered = true),
       onExit: (_) => setState(() => _hovered = false),
-      child: SizedBox(
-        width: double.infinity,
-        height: heroHeight,
-        child: Stack(
-          fit: StackFit.expand,
-          children: [
-            // Widescreen panoramic banner (AniList/Kitsu) or blurred fallback.
-            AnimatedSwitcher(
-              duration: disableMotion
-                  ? Duration.zero
-                  : const Duration(milliseconds: 600),
-              child: hasWideBanner
-                  ? SizedBox.expand(
-                      key: ValueKey('wide_${item.id}_$bannerUrl'),
-                      child: CachedNetworkImage(
-                        imageUrl: bannerUrl,
-                        fit: BoxFit.cover,
-                        alignment: Alignment.topCenter,
-                        filterQuality: FilterQuality.high,
-                        fadeInDuration: const Duration(milliseconds: 360),
-                        errorWidget: (_, __, ___) => _fallbackBackdrop(
+      child: ClipRect(
+        child: SizedBox(
+          width: double.infinity,
+          height: heroHeight,
+          child: Stack(
+            fit: StackFit.expand,
+            children: [
+              // Widescreen panoramic banner (AniList/Kitsu) or richly blurred fallback.
+              AnimatedSwitcher(
+                duration: disableMotion
+                    ? Duration.zero
+                    : const Duration(milliseconds: 600),
+                child: hasWideBanner
+                    ? SizedBox.expand(
+                        key: ValueKey('wide_${item.id}_$bannerUrl'),
+                        child: CachedNetworkImage(
+                          imageUrl: bannerUrl,
+                          fit: BoxFit.cover,
+                          alignment: Alignment.topCenter,
+                          filterQuality: FilterQuality.high,
+                          fadeInDuration: const Duration(milliseconds: 360),
+                          errorWidget: (_, __, ___) => _fallbackBackdrop(
+                            posterUrl,
+                            size.width,
+                            heroHeight,
+                          ),
+                        ),
+                      )
+                    : SizedBox.expand(
+                        key: ValueKey('fallback_${item.id}'),
+                        child: _fallbackBackdrop(
                           posterUrl,
                           size.width,
                           heroHeight,
                         ),
                       ),
-                    )
-                  : SizedBox.expand(
-                      key: ValueKey('fallback_${item.id}'),
-                      child: _fallbackBackdrop(
-                        posterUrl,
-                        size.width,
-                        heroHeight,
-                      ),
-                    ),
-            ),
-            // Left-to-right cinema scrim for crisp white editorial copy.
-            const DecoratedBox(
-              decoration: BoxDecoration(
-                gradient: LinearGradient(
-                  begin: Alignment.centerLeft,
-                  end: Alignment.centerRight,
-                  stops: [0.0, 0.36, 0.68, 1.0],
-                  colors: [
-                    Color(0xD6000000),
-                    Color(0x96060608),
-                    Color(0x38000000),
-                    Color(0x18000000),
-                  ],
-                ),
               ),
-            ),
-            // Smooth multi-stop ease-out bottom fade directly into the canvas
-            // (eliminates any visible hard horizontal edge above the shelf).
-            DecoratedBox(
-              decoration: BoxDecoration(
-                gradient: LinearGradient(
-                  begin: Alignment.topCenter,
-                  end: Alignment.bottomCenter,
-                  stops: const [
-                    0.0,
-                    0.20,
-                    0.42,
-                    0.58,
-                    0.72,
-                    0.84,
-                    0.93,
-                    1.0,
-                  ],
-                  colors: [
-                    Color(isDark ? 0x66000000 : 0x52000000),
-                    const Color(0x00000000),
-                    canvas.withValues(alpha: 0.04),
-                    canvas.withValues(alpha: 0.16),
-                    canvas.withValues(alpha: 0.40),
-                    canvas.withValues(alpha: 0.72),
-                    canvas.withValues(alpha: 0.92),
-                    canvas,
-                  ],
-                ),
-              ),
-            ),
-            // Editorial foreground anchored lower-left with generous breathing room.
-            Padding(
-              padding: EdgeInsets.fromLTRB(
-                size.width >= 1100 ? 52 : 36,
-                96,
-                size.width >= 1100 ? 52 : 36,
-                84,
-              ),
-              child: Row(
-                crossAxisAlignment: CrossAxisAlignment.end,
-                children: [
-                  Expanded(
-                    child: AnimatedSwitcher(
-                      duration: disableMotion
-                          ? Duration.zero
-                          : const Duration(milliseconds: 320),
-                      switchInCurve: Curves.easeOutCubic,
-                      child: Column(
-                        key: ValueKey('hero_meta_${item.id}'),
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        mainAxisAlignment: MainAxisAlignment.end,
-                        children: [
-                          Wrap(
-                            spacing: 8,
-                            runSpacing: 6,
-                            crossAxisAlignment: WrapCrossAlignment.center,
-                            children: [
-                              const _HeroGlassPill(text: '今日推荐'),
-                              if (item.ratingScore > 0)
-                                _HeroGlassPill(
-                                  icon: Icons.star_rounded,
-                                  iconColor: const Color(0xFFFFD60A),
-                                  text: item.ratingScore.toStringAsFixed(1),
-                                ),
-                              for (final tag in tags) _HeroGlassPill(text: tag),
-                            ],
-                          ),
-                          const SizedBox(height: 16),
-                          Text(
-                            title,
-                            maxLines: 2,
-                            overflow: TextOverflow.ellipsis,
-                            style: TextStyle(
-                              color: Colors.white,
-                              fontSize: size.width >= 1180 ? 44 : 34,
-                              height: 1.08,
-                              fontWeight: FontWeight.w800,
-                              letterSpacing: -1.0,
-                              shadows: [
-                                Shadow(
-                                  color: Colors.black.withValues(alpha: 0.52),
-                                  blurRadius: 18,
-                                  offset: const Offset(0, 4),
-                                ),
-                              ],
-                            ),
-                          ),
-                          if (subtitle.isNotEmpty) ...[
-                            const SizedBox(height: 8),
-                            Text(
-                              subtitle,
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: TextStyle(
-                                color: Colors.white.withValues(alpha: 0.76),
-                                fontSize: 14.5,
-                                fontWeight: FontWeight.w500,
-                              ),
-                            ),
-                          ],
-                          if (summary.isNotEmpty) ...[
-                            const SizedBox(height: 14),
-                            ConstrainedBox(
-                              constraints: const BoxConstraints(maxWidth: 560),
-                              child: Text(
-                                summary,
-                                maxLines: 3,
-                                overflow: TextOverflow.ellipsis,
-                                style: TextStyle(
-                                  color: Colors.white.withValues(alpha: 0.88),
-                                  fontSize: 14.5,
-                                  height: 1.52,
-                                ),
-                              ),
-                            ),
-                          ],
-                          const SizedBox(height: 24),
-                          Wrap(
-                            spacing: 12,
-                            runSpacing: 10,
-                            crossAxisAlignment: WrapCrossAlignment.center,
-                            children: [
-                              FilledButton.icon(
-                                style: FilledButton.styleFrom(
-                                  backgroundColor: Colors.white,
-                                  foregroundColor: Colors.black,
-                                  minimumSize: const Size(146, 44),
-                                  padding: const EdgeInsets.symmetric(
-                                    horizontal: 26,
-                                    vertical: 12,
-                                  ),
-                                  shape: const StadiumBorder(),
-                                ),
-                                onPressed: () => widget.onOpen(item),
-                                icon: const Icon(
-                                  Icons.play_arrow_rounded,
-                                  size: 22,
-                                ),
-                                label: const Text(
-                                  '立即观看',
-                                  style: TextStyle(
-                                    fontSize: 15,
-                                    height: 1.0,
-                                    fontWeight: FontWeight.w700,
-                                  ),
-                                ),
-                              ),
-                              AppleLiquidGlassPillButton(
-                                label: '查看详情',
-                                icon: Icons.info_outline_rounded,
-                                overMedia: true,
-                                height: 44,
-                                onTap: () => widget.onOpen(item),
-                              ),
-                              if (item.airDate.isNotEmpty)
-                                Padding(
-                                  padding: const EdgeInsets.only(left: 4),
-                                  child: Text(
-                                    item.airDate,
-                                    style: TextStyle(
-                                      color:
-                                          Colors.white.withValues(alpha: 0.72),
-                                      fontSize: 13,
-                                      fontWeight: FontWeight.w500,
-                                      fontFeatures: const [
-                                        FontFeature.tabularFigures(),
-                                      ],
-                                    ),
-                                  ),
-                                ),
-                            ],
-                          ),
-                        ],
-                      ),
-                    ),
-                  ),
-                  if (showSidePoster) ...[
-                    const SizedBox(width: 44),
-                    GestureDetector(
-                      onTap: () => widget.onOpen(item),
-                      child: MouseRegion(
-                        cursor: SystemMouseCursors.click,
-                        child: AnimatedSwitcher(
-                          duration: disableMotion
-                              ? Duration.zero
-                              : const Duration(milliseconds: 420),
-                          child: SizedBox(
-                            key: ValueKey('hero_poster_${item.id}'),
-                            height: posterHeight,
-                            child: AspectRatio(
-                              aspectRatio: 0.67,
-                              child: DecoratedBox(
-                                decoration: ShapeDecoration(
-                                  shape: AppleSquircleBorder.circular(
-                                    18,
-                                    side: BorderSide(
-                                      color:
-                                          Colors.white.withValues(alpha: 0.24),
-                                      width: 0.9,
-                                    ),
-                                  ),
-                                  shadows: [
-                                    BoxShadow(
-                                      color:
-                                          Colors.black.withValues(alpha: 0.62),
-                                      blurRadius: 38,
-                                      offset: const Offset(0, 18),
-                                    ),
-                                  ],
-                                ),
-                                child: AppleSquircleClip(
-                                  radius: 17,
-                                  child: NetworkImgLayer(
-                                    src: posterUrl,
-                                    width: posterHeight * 0.67,
-                                    height: posterHeight,
-                                    borderRadius: BorderRadius.zero,
-                                  ),
-                                ),
-                              ),
-                            ),
-                          ),
-                        ),
-                      ),
-                    ),
-                  ],
-                ],
-              ),
-            ),
-            // Floating Liquid Glass carousel prev/next arrows on hover.
-            if (_count > 1) ...[
-              Positioned(
-                left: 18,
-                top: 0,
-                bottom: 0,
-                child: Center(
-                  child: AnimatedOpacity(
-                    duration: const Duration(milliseconds: 160),
-                    opacity: _hovered ? 1 : 0,
-                    child: AppleLiquidGlassCircleButton(
-                      tooltip: '上一部',
-                      icon: Icons.chevron_left_rounded,
-                      iconSize: 24,
-                      size: 42,
-                      overMedia: true,
-                      onTap: () => _goTo(_index - 1),
-                    ),
+              // Left-to-right cinema scrim for crisp white editorial copy.
+              const DecoratedBox(
+                decoration: BoxDecoration(
+                  gradient: LinearGradient(
+                    begin: Alignment.centerLeft,
+                    end: Alignment.centerRight,
+                    stops: [0.0, 0.40, 0.72, 1.0],
+                    colors: [
+                      Color(0xDC000000),
+                      Color(0x9C060608),
+                      Color(0x42000000),
+                      Color(0x28000000),
+                    ],
                   ),
                 ),
               ),
-              Positioned(
-                right: 18,
-                top: 0,
-                bottom: 0,
-                child: Center(
-                  child: AnimatedOpacity(
-                    duration: const Duration(milliseconds: 160),
-                    opacity: _hovered ? 1 : 0,
-                    child: AppleLiquidGlassCircleButton(
-                      tooltip: '下一部',
-                      icon: Icons.chevron_right_rounded,
-                      iconSize: 24,
-                      size: 42,
-                      overMedia: true,
-                      onTap: () => _goTo(_index + 1),
-                    ),
+              // Smooth multi-stop ease-out bottom fade directly into the canvas.
+              DecoratedBox(
+                decoration: BoxDecoration(
+                  gradient: LinearGradient(
+                    begin: Alignment.topCenter,
+                    end: Alignment.bottomCenter,
+                    stops: const [
+                      0.0,
+                      0.20,
+                      0.40,
+                      0.56,
+                      0.70,
+                      0.82,
+                      0.91,
+                      0.97,
+                      1.0,
+                    ],
+                    colors: [
+                      Color(isDark ? 0x66000000 : 0x52000000),
+                      const Color(0x00000000),
+                      canvas.withValues(alpha: 0.04),
+                      canvas.withValues(alpha: 0.16),
+                      canvas.withValues(alpha: 0.42),
+                      canvas.withValues(alpha: 0.74),
+                      canvas.withValues(alpha: 0.94),
+                      canvas,
+                      canvas,
+                    ],
                   ),
                 ),
               ),
-              // Subtle indicator pills tucked gently above the shelf overlap.
+              // Solid bottom pixel cap guarantees ZERO 1px backdrop bleed seam.
               Positioned(
-                bottom: 50,
                 left: 0,
                 right: 0,
+                bottom: -1,
+                height: 16,
+                child: ColoredBox(color: canvas),
+              ),
+              // Editorial foreground with fixed-height slots so slides align identically.
+              Padding(
+                padding: EdgeInsets.fromLTRB(
+                  size.width >= 1100 ? 52 : 36,
+                  96,
+                  size.width >= 1100 ? 52 : 36,
+                  84,
+                ),
                 child: Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
+                  crossAxisAlignment: CrossAxisAlignment.end,
                   children: [
-                    for (int i = 0; i < _count; i++)
+                    Expanded(
+                      child: AnimatedSwitcher(
+                        duration: disableMotion
+                            ? Duration.zero
+                            : const Duration(milliseconds: 300),
+                        switchInCurve: Curves.easeOutCubic,
+                        child: Column(
+                          key: ValueKey('hero_meta_${item.id}'),
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          mainAxisAlignment: MainAxisAlignment.end,
+                          children: [
+                            // Slot 1: Uniform single-row badges.
+                            SizedBox(
+                              height: 28,
+                              child: Row(
+                                children: [
+                                  const _HeroGlassPill(text: '今日推荐'),
+                                  const SizedBox(width: 8),
+                                  _HeroGlassPill(
+                                    icon: item.ratingScore > 0
+                                        ? Icons.star_rounded
+                                        : null,
+                                    iconColor: const Color(0xFFFFD60A),
+                                    text: item.ratingScore > 0
+                                        ? item.ratingScore.toStringAsFixed(1)
+                                        : '暂无评分',
+                                  ),
+                                  for (final tag in tags) ...[
+                                    const SizedBox(width: 8),
+                                    Flexible(
+                                      child: _HeroGlassPill(text: tag),
+                                    ),
+                                  ],
+                                ],
+                              ),
+                            ),
+                            const SizedBox(height: 14),
+                            // Slot 2: Title (max 2 lines, consistent anchor).
+                            Text(
+                              title,
+                              maxLines: 2,
+                              overflow: TextOverflow.ellipsis,
+                              style: TextStyle(
+                                color: Colors.white,
+                                fontSize: size.width >= 1180 ? 42 : 34,
+                                height: 1.1,
+                                fontWeight: FontWeight.w800,
+                                letterSpacing: -0.9,
+                                shadows: [
+                                  Shadow(
+                                    color: Colors.black.withValues(alpha: 0.52),
+                                    blurRadius: 18,
+                                    offset: const Offset(0, 4),
+                                  ),
+                                ],
+                              ),
+                            ),
+                            const SizedBox(height: 8),
+                            // Slot 3: Fixed single-line original title + air date.
+                            SizedBox(
+                              height: 22,
+                              child: Align(
+                                alignment: Alignment.centerLeft,
+                                child: Text(
+                                  metaLine.isNotEmpty ? metaLine : '热门放送番剧',
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: TextStyle(
+                                    color: Colors.white.withValues(alpha: 0.74),
+                                    fontSize: 13.5,
+                                    fontWeight: FontWeight.w500,
+                                    fontFeatures: const [
+                                      FontFeature.tabularFigures(),
+                                    ],
+                                  ),
+                                ),
+                              ),
+                            ),
+                            const SizedBox(height: 12),
+                            // Slot 4: Fixed-height synopsis box prevents vertical jumps.
+                            SizedBox(
+                              height: 66,
+                              child: ConstrainedBox(
+                                constraints:
+                                    const BoxConstraints(maxWidth: 560),
+                                child: Text(
+                                  summary,
+                                  maxLines: 3,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: TextStyle(
+                                    color: Colors.white.withValues(alpha: 0.86),
+                                    fontSize: 14,
+                                    height: 1.54,
+                                  ),
+                                ),
+                              ),
+                            ),
+                            const SizedBox(height: 22),
+                            // Slot 5: Uniform CTA button bar.
+                            SizedBox(
+                              height: 44,
+                              child: Row(
+                                children: [
+                                  FilledButton.icon(
+                                    style: FilledButton.styleFrom(
+                                      backgroundColor: Colors.white,
+                                      foregroundColor: Colors.black,
+                                      minimumSize: const Size(144, 44),
+                                      padding: const EdgeInsets.symmetric(
+                                        horizontal: 24,
+                                      ),
+                                      shape: const StadiumBorder(),
+                                    ),
+                                    onPressed: () => widget.onOpen(item),
+                                    icon: const Icon(
+                                      Icons.play_arrow_rounded,
+                                      size: 22,
+                                    ),
+                                    label: const Text(
+                                      '立即观看',
+                                      style: TextStyle(
+                                        fontSize: 15,
+                                        height: 1.0,
+                                        fontWeight: FontWeight.w700,
+                                      ),
+                                    ),
+                                  ),
+                                  const SizedBox(width: 12),
+                                  AppleLiquidGlassPillButton(
+                                    label: '查看详情',
+                                    icon: Icons.info_outline_rounded,
+                                    overMedia: true,
+                                    height: 44,
+                                    onTap: () => widget.onOpen(item),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                    if (showSidePoster) ...[
+                      const SizedBox(width: 44),
                       GestureDetector(
-                        onTap: () => _goTo(i),
+                        onTap: () => widget.onOpen(item),
                         child: MouseRegion(
                           cursor: SystemMouseCursors.click,
-                          child: AnimatedContainer(
-                            duration: const Duration(milliseconds: 220),
-                            margin: const EdgeInsets.symmetric(horizontal: 4),
-                            width: i == _index ? 26 : 8,
-                            height: 6,
-                            decoration: BoxDecoration(
-                              color: i == _index
-                                  ? Colors.white
-                                  : Colors.white.withValues(alpha: 0.36),
-                              borderRadius: BorderRadius.circular(999),
+                          child: AnimatedSwitcher(
+                            duration: disableMotion
+                                ? Duration.zero
+                                : const Duration(milliseconds: 420),
+                            child: SizedBox(
+                              key: ValueKey('hero_poster_${item.id}'),
+                              height: posterHeight,
+                              child: AspectRatio(
+                                aspectRatio: 0.67,
+                                child: DecoratedBox(
+                                  decoration: ShapeDecoration(
+                                    shape: AppleSquircleBorder.circular(
+                                      18,
+                                      side: BorderSide(
+                                        color: Colors.white
+                                            .withValues(alpha: 0.24),
+                                        width: 0.9,
+                                      ),
+                                    ),
+                                    shadows: [
+                                      BoxShadow(
+                                        color: Colors.black
+                                            .withValues(alpha: 0.62),
+                                        blurRadius: 38,
+                                        offset: const Offset(0, 18),
+                                      ),
+                                    ],
+                                  ),
+                                  child: AppleSquircleClip(
+                                    radius: 17,
+                                    child: NetworkImgLayer(
+                                      src: posterUrl,
+                                      width: posterHeight * 0.67,
+                                      height: posterHeight,
+                                      borderRadius: BorderRadius.zero,
+                                    ),
+                                  ),
+                                ),
+                              ),
                             ),
                           ),
                         ),
                       ),
+                    ],
                   ],
                 ),
               ),
+              // Floating Liquid Glass carousel prev/next arrows on hover.
+              if (_count > 1) ...[
+                Positioned(
+                  left: 18,
+                  top: 0,
+                  bottom: 0,
+                  child: Center(
+                    child: AnimatedOpacity(
+                      duration: const Duration(milliseconds: 160),
+                      opacity: _hovered ? 1 : 0,
+                      child: AppleLiquidGlassCircleButton(
+                        tooltip: '上一部',
+                        icon: Icons.chevron_left_rounded,
+                        iconSize: 24,
+                        size: 42,
+                        overMedia: true,
+                        onTap: () => _goTo(_index - 1),
+                      ),
+                    ),
+                  ),
+                ),
+                Positioned(
+                  right: 18,
+                  top: 0,
+                  bottom: 0,
+                  child: Center(
+                    child: AnimatedOpacity(
+                      duration: const Duration(milliseconds: 160),
+                      opacity: _hovered ? 1 : 0,
+                      child: AppleLiquidGlassCircleButton(
+                        tooltip: '下一部',
+                        icon: Icons.chevron_right_rounded,
+                        iconSize: 24,
+                        size: 42,
+                        overMedia: true,
+                        onTap: () => _goTo(_index + 1),
+                      ),
+                    ),
+                  ),
+                ),
+                // Subtle indicator pills positioned cleanly above the shelf overlap.
+                Positioned(
+                  bottom: 52,
+                  left: 0,
+                  right: 0,
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      for (int i = 0; i < _count; i++)
+                        GestureDetector(
+                          onTap: () => _goTo(i),
+                          child: MouseRegion(
+                            cursor: SystemMouseCursors.click,
+                            child: AnimatedContainer(
+                              duration: const Duration(milliseconds: 220),
+                              margin: const EdgeInsets.symmetric(horizontal: 4),
+                              width: i == _index ? 26 : 8,
+                              height: 6,
+                              decoration: BoxDecoration(
+                                color: i == _index
+                                    ? Colors.white
+                                    : Colors.white.withValues(alpha: 0.36),
+                                borderRadius: BorderRadius.circular(999),
+                              ),
+                            ),
+                          ),
+                        ),
+                    ],
+                  ),
+                ),
+              ],
             ],
-          ],
+          ),
         ),
       ),
     );
@@ -1195,17 +1227,19 @@ class _HeroGlassPill extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 5),
+      height: 26,
+      padding: const EdgeInsets.symmetric(horizontal: 11),
       decoration: BoxDecoration(
-        color: Colors.black.withValues(alpha: 0.38),
+        color: Colors.black.withValues(alpha: 0.42),
         borderRadius: BorderRadius.circular(999),
         border: Border.all(
-          color: Colors.white.withValues(alpha: 0.18),
-          width: 0.7,
+          color: Colors.white.withValues(alpha: 0.16),
+          width: 0.65,
         ),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.center,
         children: [
           if (icon != null) ...[
             Icon(icon, size: 13, color: iconColor ?? Colors.white),
@@ -1213,9 +1247,12 @@ class _HeroGlassPill extends StatelessWidget {
           ],
           Text(
             text,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
             style: const TextStyle(
               color: Colors.white,
               fontSize: 12,
+              height: 1.0,
               fontWeight: FontWeight.w600,
             ),
           ),

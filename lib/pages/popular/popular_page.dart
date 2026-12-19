@@ -6,6 +6,7 @@ import 'package:kazumi/bean/appbar/apple_tv_shell_chrome.dart';
 import 'package:kazumi/bean/appbar/win11_shell_chrome.dart';
 import 'package:kazumi/bean/widget/bangumi_mirror_error_widget.dart';
 import 'package:kazumi/bean/widget/kazumi_menu.dart';
+import 'package:kazumi/bean/widget/loading_indicator.dart';
 import 'package:kazumi/modules/bangumi/bangumi_item.dart';
 import 'package:kazumi/pages/popular/popular_controller.dart';
 import 'package:kazumi/bean/card/bangumi_card.dart';
@@ -102,8 +103,8 @@ class _PopularPageState extends State<PopularPage> {
                       : popularController.bangumiList;
                   if (items.isEmpty) {
                     return const SizedBox(
-                      height: 360,
-                      child: Center(child: CircularProgressIndicator()),
+                      height: 380,
+                      child: Center(child: LoadingIndicator(size: 36)),
                     );
                   }
 
@@ -125,8 +126,9 @@ class _PopularPageState extends State<PopularPage> {
                       : const <BangumiItem>[];
                   final sidePad =
                       MediaQuery.sizeOf(context).width >= 1100 ? 44.0 : 32.0;
-                  final heroHeight =
-                      (MediaQuery.sizeOf(context).height * 0.68).clamp(480.0, 620.0);
+                  final heroHeight = (MediaQuery.sizeOf(context).height * 0.66)
+                      .clamp(480.0, 600.0)
+                      .roundToDouble();
 
                   return Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
