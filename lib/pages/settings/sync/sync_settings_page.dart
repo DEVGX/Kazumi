@@ -1,3 +1,4 @@
+import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter_modular/flutter_modular.dart';
 
@@ -6,6 +7,8 @@ import 'package:kazumi/bean/widget/state_presentation.dart';
 import 'package:kazumi/pages/settings/sync/sync_settings_widgets.dart';
 import 'package:kazumi/services/storage/storage.dart';
 import 'package:kazumi/services/sync/bangumi_sync_service.dart';
+import 'package:kazumi/utils/apple_squircle.dart';
+import 'package:kazumi/utils/win11_theme.dart';
 
 enum _SyncStatus {
   unconnected('未连接', Icons.link_off_rounded),
@@ -156,13 +159,25 @@ class _SyncServiceCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final isAppleTv = Platform.isWindows;
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.all(24),
-      decoration: BoxDecoration(
-        color: theme.colorScheme.surfaceContainerLow,
-        borderRadius: BorderRadius.circular(28),
-      ),
+      decoration: isAppleTv
+          ? ShapeDecoration(
+              color: AppleTvColors.cardBg(context),
+              shape: AppleSquircleBorder.circular(
+                18,
+                side: BorderSide(
+                  color: AppleTvColors.glassBorder(context),
+                  width: 0.7,
+                ),
+              ),
+            )
+          : BoxDecoration(
+              color: theme.colorScheme.surfaceContainerLow,
+              borderRadius: BorderRadius.circular(28),
+            ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -170,10 +185,12 @@ class _SyncServiceCard extends StatelessWidget {
             children: [
               StateIconBadge(
                 icon: icon,
-                size: 56,
-                iconSize: 26,
-                backgroundColor: color,
-                foregroundColor: onColor,
+                size: isAppleTv ? 48 : 56,
+                iconSize: isAppleTv ? 24 : 26,
+                backgroundColor: isAppleTv
+                    ? AppleTvColors.accentFill(context)
+                    : color,
+                foregroundColor: isAppleTv ? Colors.white : onColor,
               ),
               const SizedBox(width: 12),
               Expanded(
@@ -221,22 +238,31 @@ class _SyncStatusChip extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
+    final isAppleTv = Platform.isWindows;
     final (background, foreground) = switch (status) {
-      _SyncStatus.connectionError => (
-          colors.errorContainer,
-          colors.onErrorContainer
-        ),
-      _SyncStatus.enabled => (
-          colors.primaryContainer,
-          colors.onPrimaryContainer
-        ),
-      _ => (colors.surfaceContainerHighest, colors.onSurfaceVariant),
+      _SyncStatus.connectionError => isAppleTv
+          ? (colors.error.withValues(alpha: 0.16), colors.error)
+          : (colors.errorContainer, colors.onErrorContainer),
+      _SyncStatus.enabled => isAppleTv
+          ? (
+              AppleTvColors.switchActiveDark.withValues(alpha: 0.18),
+              AppleTvColors.isDark(context)
+                  ? AppleTvColors.switchActiveDark
+                  : const Color(0xFF1E7E34)
+            )
+          : (colors.primaryContainer, colors.onPrimaryContainer),
+      _ => isAppleTv
+          ? (
+              AppleTvColors.controlFill(context),
+              AppleTvColors.textSecondary(context)
+            )
+          : (colors.surfaceContainerHighest, colors.onSurfaceVariant),
     };
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
+      padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 5),
       decoration: BoxDecoration(
         color: background,
-        borderRadius: BorderRadius.circular(20),
+        borderRadius: BorderRadius.circular(999),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,

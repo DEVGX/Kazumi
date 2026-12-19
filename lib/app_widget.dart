@@ -95,7 +95,9 @@ class _AppWidgetState extends State<AppWidget>
 
     themeProvider.setThemeMode(_storedThemeMode(), notify: false);
     themeProvider.setDynamic(
-      GStorage.getSetting(SettingsKeys.useDynamicColor),
+      Platform.isWindows
+          ? false
+          : GStorage.getSetting(SettingsKeys.useDynamicColor),
       notify: false,
     );
     if (Platform.isWindows) {
@@ -110,8 +112,12 @@ class _AppWidgetState extends State<AppWidget>
       );
     }
 
-    final color = _storedThemeColor();
-    final oledEnhance = GStorage.getSetting(SettingsKeys.oledEnhance);
+    final color = Platform.isWindows
+        ? defaultAppThemeColor()
+        : _storedThemeColor();
+    final oledEnhance = Platform.isWindows
+        ? false
+        : GStorage.getSetting(SettingsKeys.oledEnhance);
     final defaultDarkTheme = _buildAppTheme(
       brightness: Brightness.dark,
       color: color,
@@ -260,7 +266,9 @@ class _AppWidgetState extends State<AppWidget>
   @override
   Widget build(BuildContext context) {
     final ThemeProvider themeProvider = context.watch<ThemeProvider>();
-    bool oledEnhance = GStorage.getSetting(SettingsKeys.oledEnhance);
+    bool oledEnhance = Platform.isWindows
+        ? false
+        : GStorage.getSetting(SettingsKeys.oledEnhance);
 
     var app = DynamicColorBuilder(
       builder: (theme, darkTheme) {

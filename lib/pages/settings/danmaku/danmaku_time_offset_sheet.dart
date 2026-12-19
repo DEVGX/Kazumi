@@ -1,4 +1,6 @@
+import 'dart:io';
 import 'package:flutter/material.dart';
+import 'package:kazumi/utils/win11_theme.dart';
 
 import 'package:kazumi/bean/dialog/material_bottom_sheet.dart';
 import 'package:kazumi/bean/widget/tonal_card.dart';
@@ -98,13 +100,27 @@ class _DanmakuTimeOffsetSheetState extends State<DanmakuTimeOffsetSheet> {
                           ?.copyWith(color: colors.onSurfaceVariant)),
                   const SizedBox(height: 8),
                   Row(children: [
-                    IconButton.filledTonal(
-                      tooltip: '提前 1 秒',
-                      onPressed: _offset > _minDanmakuTimeOffset
-                          ? () => _updateOffset(_offset - 1)
-                          : null,
-                      icon: const Icon(Icons.remove_rounded),
-                    ),
+                    Platform.isWindows
+                        ? IconButton(
+                            tooltip: '提前 1 秒',
+                            style: IconButton.styleFrom(
+                              minimumSize: const Size(38, 38),
+                              backgroundColor: AppleTvColors.controlFill(context),
+                              foregroundColor: AppleTvColors.textPrimary(context),
+                              shape: const CircleBorder(),
+                            ),
+                            onPressed: _offset > _minDanmakuTimeOffset
+                                ? () => _updateOffset(_offset - 1)
+                                : null,
+                            icon: const Icon(Icons.remove_rounded, size: 19),
+                          )
+                        : IconButton.filledTonal(
+                            tooltip: '提前 1 秒',
+                            onPressed: _offset > _minDanmakuTimeOffset
+                                ? () => _updateOffset(_offset - 1)
+                                : null,
+                            icon: const Icon(Icons.remove_rounded),
+                          ),
                     Expanded(
                         child: FittedBox(
                       fit: BoxFit.scaleDown,
@@ -114,13 +130,27 @@ class _DanmakuTimeOffsetSheetState extends State<DanmakuTimeOffsetSheet> {
                             fontFeatures: const [FontFeature.tabularFigures()],
                           )),
                     )),
-                    IconButton.filledTonal(
-                      tooltip: '延后 1 秒',
-                      onPressed: _offset < _maxDanmakuTimeOffset
-                          ? () => _updateOffset(_offset + 1)
-                          : null,
-                      icon: const Icon(Icons.add_rounded),
-                    ),
+                    Platform.isWindows
+                        ? IconButton(
+                            tooltip: '延后 1 秒',
+                            style: IconButton.styleFrom(
+                              minimumSize: const Size(38, 38),
+                              backgroundColor: AppleTvColors.controlFill(context),
+                              foregroundColor: AppleTvColors.textPrimary(context),
+                              shape: const CircleBorder(),
+                            ),
+                            onPressed: _offset < _maxDanmakuTimeOffset
+                                ? () => _updateOffset(_offset + 1)
+                                : null,
+                            icon: const Icon(Icons.add_rounded, size: 19),
+                          )
+                        : IconButton.filledTonal(
+                            tooltip: '延后 1 秒',
+                            onPressed: _offset < _maxDanmakuTimeOffset
+                                ? () => _updateOffset(_offset + 1)
+                                : null,
+                            icon: const Icon(Icons.add_rounded),
+                          ),
                   ]),
                   const SizedBox(height: 16),
                   Slider(

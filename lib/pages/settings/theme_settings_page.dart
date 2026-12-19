@@ -118,6 +118,72 @@ class _ThemeSettingsPageState extends State<ThemeSettingsPage> {
 
   @override
   Widget build(BuildContext context) {
+    if (Platform.isWindows) {
+      return SettingsDetailScaffold(
+        title: const Text('外观设置'),
+        body: SettingsList(
+          sections: [
+            SettingsSection(
+              title: const Text('外观'),
+              tiles: [
+                SettingsDropdownTile<String>(
+                  leading: Icons.dark_mode_rounded,
+                  title: const Text('深色模式'),
+                  value: defaultThemeMode,
+                  fallbackLabel: '深色',
+                  options: const {
+                    'system': '跟随系统',
+                    'light': '浅色',
+                    'dark': '深色',
+                  },
+                  onChanged: updateTheme,
+                ),
+                SettingsDropdownTile<String>(
+                  leading: Icons.font_download_rounded,
+                  title: const Text('界面字体'),
+                  description: const Text('苹方未安装时自动平滑回退至 MiSans'),
+                  value: appFontStyle,
+                  fallbackLabel: '苹方 (PingFang SC)',
+                  options: const {
+                    'pingfang': '苹方 (PingFang SC)',
+                    'misans': 'MiSans (内置)',
+                    'system': 'Windows 系统默认',
+                  },
+                  onChanged: (style) async {
+                    appFontStyle = style;
+                    await GStorage.putSetting(
+                        SettingsKeys.appFontStyle, style);
+                    themeProvider.setAppFontStyle(style);
+                    setTheme(defaultAppThemeColor());
+                    setState(() {});
+                  },
+                ),
+              ],
+              bottomInfo: const Text(
+                '当前为 Apple TV 风格主题：深色默认纯黑影院画布，浅色为分组白玻璃界面，已自动隐藏不兼容的配色、动态配色与 OLED 重复项。',
+              ),
+            ),
+            SettingsSection(
+              title: const Text('窗口'),
+              tiles: [
+                SettingsTile.switchTile(
+                  leading: Icons.web_asset_rounded,
+                  onToggle: (value) async {
+                    showWindowButton = value ?? !showWindowButton;
+                    await GStorage.putSetting(
+                        SettingsKeys.showWindowButton, showWindowButton);
+                    setState(() {});
+                  },
+                  title: const Text('使用系统标题栏'),
+                  description: const Text('关闭以启用 Liquid Glass 窗口控制，重启生效'),
+                  initialValue: showWindowButton,
+                ),
+              ],
+            ),
+          ],
+        ),
+      );
+    }
     return SettingsDetailScaffold(
       title: const Text('外观设置'),
       body: SettingsList(

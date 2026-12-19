@@ -1,4 +1,7 @@
+import 'dart:io';
 import 'package:flutter/material.dart';
+import 'package:kazumi/utils/apple_squircle.dart';
+import 'package:kazumi/utils/win11_theme.dart';
 import 'package:flutter/services.dart';
 
 import 'package:kazumi/bean/dialog/dialog_helper.dart';
@@ -339,11 +342,26 @@ class _KeyCap extends StatelessWidget {
     final colorScheme = Theme.of(context).colorScheme;
     final textTheme = Theme.of(context).textTheme;
 
+    final isAppleTv = Platform.isWindows;
     return Material(
       color: listening
-          ? colorScheme.primaryContainer
-          : colorScheme.surfaceContainerHighest,
-      borderRadius: BorderRadius.circular(8),
+          ? (isAppleTv
+              ? AppleTvColors.accentFill(context).withValues(alpha: 0.22)
+              : colorScheme.primaryContainer)
+          : (isAppleTv
+              ? AppleTvColors.controlFill(context)
+              : colorScheme.surfaceContainerHighest),
+      shape: isAppleTv
+          ? AppleSquircleBorder.circular(
+              8,
+              side: BorderSide(
+                color: listening
+                    ? AppleTvColors.accentFill(context)
+                    : AppleTvColors.glassBorder(context),
+                width: listening ? 1.0 : 0.7,
+              ),
+            )
+          : RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
       clipBehavior: Clip.antiAlias,
       child: InkWell(
         onTap: onTap,
@@ -356,7 +374,9 @@ class _KeyCap extends StatelessWidget {
                 label,
                 style: textTheme.labelMedium?.copyWith(
                   color: listening
-                      ? colorScheme.onPrimaryContainer
+                      ? (isAppleTv
+                          ? AppleTvColors.accentText(context)
+                          : colorScheme.onPrimaryContainer)
                       : colorScheme.onSurface,
                   fontWeight: FontWeight.w600,
                 ),

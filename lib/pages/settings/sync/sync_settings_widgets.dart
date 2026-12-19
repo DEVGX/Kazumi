@@ -1,6 +1,9 @@
+import 'dart:io';
 import 'package:flutter/material.dart';
 
 import 'package:kazumi/bean/widget/state_presentation.dart';
+import 'package:kazumi/utils/apple_squircle.dart';
+import 'package:kazumi/utils/win11_theme.dart';
 
 class SyncPageBody extends StatelessWidget {
   const SyncPageBody({super.key, required this.children, this.maxWidth = 880});
@@ -49,10 +52,14 @@ class SyncPageIntro extends StatelessWidget {
         children: [
           StateIconBadge(
             icon: icon,
-            size: 64,
-            iconSize: 28,
-            backgroundColor: theme.colorScheme.primaryContainer,
-            foregroundColor: theme.colorScheme.onPrimaryContainer,
+            size: Platform.isWindows ? 50 : 64,
+            iconSize: Platform.isWindows ? 24 : 28,
+            backgroundColor: Platform.isWindows
+                ? const Color(0xFF5E5CE6)
+                : theme.colorScheme.primaryContainer,
+            foregroundColor: Platform.isWindows
+                ? Colors.white
+                : theme.colorScheme.onPrimaryContainer,
           ),
           const SizedBox(width: 16),
           Expanded(
@@ -97,10 +104,25 @@ class SyncFeedback extends StatelessWidget {
       liveRegion: true,
       child: Container(
         padding: const EdgeInsets.all(16),
-        decoration: BoxDecoration(
-          color: error ? colors.errorContainer : colors.secondaryContainer,
-          borderRadius: BorderRadius.circular(20),
-        ),
+        decoration: Platform.isWindows
+            ? ShapeDecoration(
+                color: error
+                    ? colors.error.withValues(alpha: 0.14)
+                    : AppleTvColors.controlFill(context),
+                shape: AppleSquircleBorder.circular(
+                  14,
+                  side: BorderSide(
+                    color: error
+                        ? colors.error.withValues(alpha: 0.35)
+                        : AppleTvColors.glassBorder(context),
+                    width: 0.7,
+                  ),
+                ),
+              )
+            : BoxDecoration(
+                color: error ? colors.errorContainer : colors.secondaryContainer,
+                borderRadius: BorderRadius.circular(20),
+              ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
