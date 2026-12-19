@@ -216,10 +216,11 @@ class SettingsKeys {
     true,
     group: SettingGroup.danmaku,
   );
-  static const themeMode = SettingKey<String>(
+  static final themeMode = SettingKey<String>(
     _SettingBoxKey.themeMode,
     'system',
     group: SettingGroup.theme,
+    defaultResolver: (_) => isDesktop() ? 'dark' : 'system',
   );
   static const themeColor = SettingKey<String>(
     _SettingBoxKey.themeColor,

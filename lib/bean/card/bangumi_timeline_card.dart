@@ -1,8 +1,10 @@
+import 'dart:io';
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 import 'package:kazumi/bean/card/network_img_layer.dart';
 import 'package:kazumi/modules/bangumi/bangumi_item.dart';
+import 'package:kazumi/utils/win11_theme.dart';
 
 class BangumiTimelineCard extends StatelessWidget {
   const BangumiTimelineCard({
@@ -68,14 +70,22 @@ class BangumiTimelineCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isAppleTv = Platform.isWindows;
     return Semantics(
       button: true,
       child: Card(
         elevation: 0,
         margin: EdgeInsets.zero,
-        color: Theme.of(context).colorScheme.surfaceContainerLow,
-        shape: const RoundedRectangleBorder(
-          borderRadius: BorderRadius.all(Radius.circular(_cornerRadius)),
+        color: isAppleTv
+            ? AppleTvColors.cardBg(context)
+            : Theme.of(context).colorScheme.surfaceContainerLow,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.all(
+            Radius.circular(isAppleTv ? 18.0 : _cornerRadius),
+          ),
+          side: isAppleTv
+              ? BorderSide(color: AppleTvColors.glassBorder(context), width: 0.8)
+              : BorderSide.none,
         ),
         clipBehavior: Clip.antiAlias,
         child: InkWell(

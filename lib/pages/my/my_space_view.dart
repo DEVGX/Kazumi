@@ -243,14 +243,16 @@ class _WatchStatsPanel extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
-    final isWin11 = Platform.isWindows;
+    final isAppleTv = Platform.isWindows;
     return Material(
-      color: compact ? colors.primaryContainer : colors.surfaceContainerLow,
+      color: isAppleTv
+          ? AppleTvColors.cardBg(context)
+          : (compact ? colors.primaryContainer : colors.surfaceContainerLow),
       shape: RoundedRectangleBorder(
         borderRadius:
-            BorderRadius.circular(isWin11 ? 8 : (compact ? 28 : 48)),
-        side: isWin11
-            ? BorderSide(color: Win11Colors.stroke(context), width: 1)
+            BorderRadius.circular(isAppleTv ? 18 : (compact ? 28 : 48)),
+        side: isAppleTv
+            ? BorderSide(color: AppleTvColors.glassBorder(context), width: 0.8)
             : BorderSide.none,
       ),
       child: Padding(
@@ -406,7 +408,7 @@ class _RulesTile extends StatelessWidget {
       color: colors.primary,
       foreground: colors.onPrimary,
       radius: Platform.isWindows
-          ? const BorderRadius.all(Radius.circular(8))
+          ? const BorderRadius.all(Radius.circular(18))
           : const BorderRadius.only(
               topLeft: Radius.circular(28),
               topRight: Radius.circular(64),
@@ -521,14 +523,17 @@ class _PreferencesPanel extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
-    final isWin11 = Platform.isWindows;
+    final isAppleTv = Platform.isWindows;
     return Material(
-      color: colors.surfaceContainerLow,
+      color: isAppleTv
+          ? AppleTvColors.cardBg(context)
+          : colors.surfaceContainerLow,
       shape: RoundedRectangleBorder(
-        borderRadius:
-            isWin11 ? const BorderRadius.all(Radius.circular(8)) : _tileRadius,
-        side: isWin11
-            ? BorderSide(color: Win11Colors.stroke(context), width: 1)
+        borderRadius: isAppleTv
+            ? const BorderRadius.all(Radius.circular(18))
+            : _tileRadius,
+        side: isAppleTv
+            ? BorderSide(color: AppleTvColors.glassBorder(context), width: 0.8)
             : BorderSide.none,
       ),
       child: Padding(
@@ -595,7 +600,7 @@ class _PreferenceAction extends StatelessWidget {
       color: colors.secondaryContainer,
       foreground: colors.onSecondaryContainer,
       radius: Platform.isWindows
-          ? const BorderRadius.all(Radius.circular(6))
+          ? const BorderRadius.all(Radius.circular(14))
           : BorderRadius.horizontal(
               left: Radius.circular(first ? 24 : 8),
               right: Radius.circular(last ? 24 : 8),
@@ -659,7 +664,7 @@ class _ArrowCue extends StatelessWidget {
           height: 32,
           decoration: BoxDecoration(
               color: color,
-              borderRadius: BorderRadius.circular(Platform.isWindows ? 6 : 20)),
+              borderRadius: BorderRadius.circular(Platform.isWindows ? 999 : 20)),
           child: Icon(Icons.arrow_forward_rounded, color: foreground, size: 20),
         ),
       );
@@ -689,10 +694,10 @@ class _ExpressiveActionState extends State<_ExpressiveAction> {
 
   @override
   Widget build(BuildContext context) {
-    final isWin11 = Platform.isWindows;
+    final isAppleTv = Platform.isWindows;
     final effectiveRadius =
-        isWin11 ? const BorderRadius.all(Radius.circular(8)) : widget.radius;
-    final reducedMotion = MediaQuery.disableAnimationsOf(context) || isWin11;
+        isAppleTv ? const BorderRadius.all(Radius.circular(18)) : widget.radius;
+    final reducedMotion = MediaQuery.disableAnimationsOf(context) || isAppleTv;
     final duration = reducedMotion
         ? Duration.zero
         : Duration(milliseconds: _pressed ? 150 : 300);
@@ -708,12 +713,13 @@ class _ExpressiveActionState extends State<_ExpressiveAction> {
           clipBehavior: Clip.antiAlias,
           decoration: BoxDecoration(
             color: widget.color,
-            borderRadius: isWin11
+            borderRadius: isAppleTv
                 ? effectiveRadius
                 : (_pressed ? BorderRadius.circular(16) : effectiveRadius),
-            border: isWin11 &&
+            border: isAppleTv &&
                     widget.color != Theme.of(context).colorScheme.primary
-                ? Border.all(color: Win11Colors.stroke(context), width: 1)
+                ? Border.all(
+                    color: AppleTvColors.glassBorder(context), width: 0.8)
                 : null,
           ),
           child: Material(

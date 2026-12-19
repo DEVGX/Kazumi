@@ -27,7 +27,11 @@ class _TimelineWeekSelector extends StatelessWidget {
       return DecoratedBox(
         decoration: BoxDecoration(
           color: colors.surfaceContainerLow,
-          borderRadius: BorderRadius.circular(28),
+          borderRadius: BorderRadius.circular(999),
+          border: Border.all(
+            color: colors.outlineVariant,
+            width: 0.8,
+          ),
         ),
         child: Padding(
           padding: const EdgeInsets.all(4),
@@ -37,11 +41,15 @@ class _TimelineWeekSelector extends StatelessWidget {
             dividerHeight: 0,
             indicatorSize: TabBarIndicatorSize.tab,
             indicator: BoxDecoration(
-              color: colors.primary,
-              borderRadius: BorderRadius.circular(24),
+              color: theme.brightness == Brightness.dark
+                  ? Colors.white
+                  : const Color(0xFF1D1D1F),
+              borderRadius: BorderRadius.circular(999),
             ),
             indicatorAnimation: TabIndicatorAnimation.elastic,
-            labelColor: colors.onPrimary,
+            labelColor: theme.brightness == Brightness.dark
+                ? Colors.black
+                : Colors.white,
             unselectedLabelColor: colors.onSurfaceVariant,
             labelPadding: const EdgeInsets.symmetric(horizontal: 4),
             labelStyle: theme.textTheme.labelLarge

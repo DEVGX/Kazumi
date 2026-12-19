@@ -16,13 +16,15 @@ class TonalCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final isWin11 = Platform.isWindows;
+    final isAppleTv = Platform.isWindows;
     return Material(
-      color: Theme.of(context).colorScheme.surfaceContainerLow,
+      color: isAppleTv
+          ? AppleTvColors.cardBg(context)
+          : Theme.of(context).colorScheme.surfaceContainerLow,
       shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(isWin11 ? 8 : tonalCardRadius),
-        side: isWin11
-            ? BorderSide(color: Win11Colors.stroke(context), width: 1)
+        borderRadius: BorderRadius.circular(isAppleTv ? 16 : tonalCardRadius),
+        side: isAppleTv
+            ? BorderSide(color: AppleTvColors.glassBorder(context), width: 0.8)
             : BorderSide.none,
       ),
       clipBehavior: Clip.antiAlias,

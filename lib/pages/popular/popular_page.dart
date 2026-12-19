@@ -2,7 +2,9 @@ import 'dart:io';
 import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'package:flutter_modular/flutter_modular.dart';
+import 'package:kazumi/bean/appbar/apple_tv_shell_chrome.dart';
 import 'package:kazumi/bean/appbar/win11_shell_chrome.dart';
+import 'package:kazumi/utils/win11_theme.dart';
 import 'package:kazumi/bean/widget/bangumi_mirror_error_widget.dart';
 import 'package:kazumi/bean/widget/kazumi_menu.dart';
 import 'package:kazumi/modules/bangumi/bangumi_item.dart';
@@ -84,9 +86,52 @@ class _PopularPageState extends State<PopularPage> {
               ),
             ),
           ),
+          SliverToBoxAdapter(
+            child: Observer(
+              builder: (_) {
+                if (!Platform.isWindows || popularController.isTimeOut) {
+                  return const SizedBox.shrink();
+                }
+                final items = popularController.currentTag == ''
+                    ? popularController.trendList
+                    : popularController.bangumiList;
+                if (items.isEmpty) return const SizedBox.shrink();
+                return AppleTvSpotlightBanner(
+                  items: items.take(5).toList(),
+                  onOpen: (item) =>
+                      context.pushNamed('/info/', arguments: item),
+                );
+              },
+            ),
+          ),
+          if (Platform.isWindows)
+            SliverToBoxAdapter(
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(30, 4, 30, 10),
+                child: Observer(
+                  builder: (_) {
+                    final label = popularController.currentTag == ''
+                        ? '全部热门'
+                        : popularController.currentTag;
+                    return Text(
+                      label,
+                      style: Theme.of(context).textTheme.titleLarge?.copyWith(
+                            fontSize: 20,
+                            fontWeight: FontWeight.w700,
+                            letterSpacing: -0.3,
+                            color: AppleTvColors.textPrimary(context),
+                          ),
+                    );
+                  },
+                ),
+              ),
+            ),
           SliverPadding(
-              padding: const EdgeInsets.fromLTRB(
-                  StyleString.cardSpace, 0, StyleString.cardSpace, 0),
+              padding: EdgeInsets.fromLTRB(
+                  Platform.isWindows ? 20 : StyleString.cardSpace,
+                  0,
+                  Platform.isWindows ? 20 : StyleString.cardSpace,
+                  Platform.isWindows ? 36 : 0),
               sliver: Observer(builder: (_) {
                 if (popularController.isTimeOut) {
                   return SliverToBoxAdapter(
@@ -126,26 +171,34 @@ class _PopularPageState extends State<PopularPage> {
   }
 
   Widget contentGrid(List<BangumiItem> bangumiList) {
+    final isAppleTv = Platform.isWindows;
+    final width = MediaQuery.sizeOf(context).width;
     int crossCount = 3;
-    if (MediaQuery.sizeOf(context).width > LayoutBreakpoint.compact['width']!) {
-      crossCount = 5;
+    if (width > LayoutBreakpoint.compact['width']!) {
+      crossCount = isAppleTv ? 4 : 5;
     }
-    if (MediaQuery.sizeOf(context).width > LayoutBreakpoint.medium['width']!) {
+    if (width > LayoutBreakpoint.medium['width']!) {
+      crossCount = isAppleTv ? 5 : 6;
+    }
+    if (isAppleTv && width > 1280) {
       crossCount = 6;
     }
+    final horizontalPad = isAppleTv ? 10.0 : 8.0;
+    final spacing = isAppleTv ? 20.0 : StyleString.cardSpace;
+    final usableWidth = width - (isAppleTv ? 60.0 : 16.0);
+    final tileWidth = (usableWidth - spacing * (crossCount - 1)) / crossCount;
     return SliverPadding(
-      padding: const EdgeInsets.all(8),
+      padding: EdgeInsets.all(horizontalPad),
       sliver: SliverGrid(
         gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
           // 行间距
-          mainAxisSpacing: StyleString.cardSpace - 2,
+          mainAxisSpacing: isAppleTv ? 24 : StyleString.cardSpace - 2,
           // 列间距
-          crossAxisSpacing: StyleString.cardSpace,
+          crossAxisSpacing: spacing,
           // 列数
           crossAxisCount: crossCount,
-          mainAxisExtent:
-              MediaQuery.of(context).size.width / crossCount / 0.65 +
-                  MediaQuery.textScalerOf(context).scale(32.0),
+          mainAxisExtent: (isAppleTv ? tileWidth : width / crossCount) / 0.65 +
+              MediaQuery.textScalerOf(context).scale(isAppleTv ? 48.0 : 32.0),
         ),
         delegate: SliverChildBuilderDelegate(
           (BuildContext context, int index) {
@@ -195,7 +248,7 @@ class _PopularPageState extends State<PopularPage> {
                 alignment: Alignment.centerLeft,
                 child: Padding(
                   padding: EdgeInsets.only(
-                      left: isWin11Shell ? 20 : 16,
+                      left: isWin11Shell ? 28 : 16,
                       top: 8,
                       bottom: 8,
                       right: 60),

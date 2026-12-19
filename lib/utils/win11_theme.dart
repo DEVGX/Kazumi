@@ -3,72 +3,109 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:kazumi/utils/constants.dart';
 
-/// Windows 11 Fluent Design palette & geometry tokens.
-abstract final class Win11Colors {
-  // Windows 11 classic accent blue.
-  static const Color accentLight = Color(0xFF0067C0);
-  static const Color accentDark = Color(0xFF60CDFF);
+/// Apple TV (tvOS / cinematic glass) palette & geometry tokens.
+abstract final class AppleTvColors {
+  // Apple system accent blue.
+  static const Color accentDark = Color(0xFF0A84FF);
+  static const Color accentLight = Color(0xFF0071E3);
+  static const Color switchActiveDark = Color(0xFF30D158);
+  static const Color switchActiveLight = Color(0xFF34C759);
 
-  // Light mode neutral Mica / Layer / Card hierarchy.
-  static const Color lightMicaBase = Color(0xFFF3F3F3);
-  static const Color lightLayerBg = Color(0xFFF9F9F9);
-  static const Color lightCardBg = Color(0xFFFFFFFF);
-  static const Color lightControlBg = Color(0xFFFBFBFB);
-  static const Color lightControlHover = Color(0xFFF3F3F3);
-  static const Color lightStroke = Color(0xFFE5E5E5);
-  static const Color lightStrongStroke = Color(0xFFCCCCCC);
-  static const Color lightTextPrimary = Color(0xFF1A1A1A);
-  static const Color lightTextSecondary = Color(0xFF5D5D5D);
-
-  // Dark mode neutral Mica / Layer / Card hierarchy.
-  static const Color darkMicaBase = Color(0xFF202020);
-  static const Color darkLayerBg = Color(0xFF272727);
-  static const Color darkCardBg = Color(0xFF2C2C2C);
-  static const Color darkControlBg = Color(0xFF333333);
-  static const Color darkControlHover = Color(0xFF3D3D3D);
-  static const Color darkStroke = Color(0xFF383838);
-  static const Color darkStrongStroke = Color(0xFF4A4A4A);
+  // Dark cinema hierarchy (default).
+  static const Color darkCanvas = Color(0xFF000000);
+  static const Color darkLayer = Color(0xFF0D0D0F);
+  static const Color darkCard = Color(0xFF1C1C1E);
+  static const Color darkElevated = Color(0xFF242426);
+  static const Color darkControl = Color(0xFF2C2C2E);
   static const Color darkTextPrimary = Color(0xFFFFFFFF);
-  static const Color darkTextSecondary = Color(0xFFC5C5C5);
+  static const Color darkTextSecondary = Color(0xFF98989D);
 
-  // Caption close hover color matching native Windows 11 chrome.
-  static const Color closeHoverBg = Color(0xFFC42B1C);
-  static const Color closePressedBg = Color(0xFF9F2317);
+  // Light Apple glass hierarchy.
+  static const Color lightCanvas = Color(0xFFF5F5F7);
+  static const Color lightLayer = Color(0xFFF5F5F7);
+  static const Color lightCard = Color(0xFFFFFFFF);
+  static const Color lightElevated = Color(0xFFFFFFFF);
+  static const Color lightControl = Color(0xFFECECEE);
+  static const Color lightTextPrimary = Color(0xFF1D1D1F);
+  static const Color lightTextSecondary = Color(0xFF6E6E73);
+
+  // Window close hover red.
+  static const Color closeHoverBg = Color(0xFFE5484D);
+  static const Color closePressedBg = Color(0xFFC6363B);
 
   static bool isDark(BuildContext context) =>
       Theme.of(context).brightness == Brightness.dark;
 
-  static Color micaBase(BuildContext context) =>
-      isDark(context) ? darkMicaBase : lightMicaBase;
+  static Color canvas(BuildContext context) =>
+      isDark(context) ? darkCanvas : lightCanvas;
 
-  static Color layerBg(BuildContext context) =>
-      isDark(context) ? darkLayerBg : lightLayerBg;
+  static Color cardBg(BuildContext context) => isDark(context)
+      ? Colors.white.withValues(alpha: 0.065)
+      : Colors.white.withValues(alpha: 0.88);
 
-  static Color cardBg(BuildContext context) =>
-      isDark(context) ? darkCardBg : lightCardBg;
+  static Color glassFill(BuildContext context, {double opacity = 0.11}) =>
+      isDark(context)
+          ? const Color(0xFF1C1C1E).withValues(alpha: 0.68)
+          : Colors.white.withValues(alpha: 0.72);
 
-  static Color stroke(BuildContext context) =>
-      isDark(context) ? darkStroke : lightStroke;
+  static Color glassPillFill(BuildContext context) => isDark(context)
+      ? Colors.white.withValues(alpha: 0.10)
+      : Colors.black.withValues(alpha: 0.055);
+
+  static Color glassBorder(BuildContext context) => isDark(context)
+      ? Colors.white.withValues(alpha: 0.12)
+      : Colors.black.withValues(alpha: 0.08);
+
+  static Color specularHighlight(BuildContext context) => isDark(context)
+      ? Colors.white.withValues(alpha: 0.28)
+      : Colors.black.withValues(alpha: 0.14);
 
   static Color subtleHover(BuildContext context) => isDark(context)
-      ? Colors.white.withValues(alpha: 0.06)
-      : Colors.black.withValues(alpha: 0.045);
+      ? Colors.white.withValues(alpha: 0.11)
+      : Colors.black.withValues(alpha: 0.06);
 
   static Color subtlePressed(BuildContext context) => isDark(context)
-      ? Colors.white.withValues(alpha: 0.04)
-      : Colors.black.withValues(alpha: 0.025);
+      ? Colors.white.withValues(alpha: 0.07)
+      : Colors.black.withValues(alpha: 0.04);
+
+  static Color textPrimary(BuildContext context) =>
+      isDark(context) ? darkTextPrimary : lightTextPrimary;
+
+  static Color textSecondary(BuildContext context) =>
+      isDark(context) ? darkTextSecondary : lightTextSecondary;
+}
+
+/// Compatibility alias so existing shell helpers stay cleanly decoupled.
+abstract final class Win11Colors {
+  static const Color accentLight = AppleTvColors.accentLight;
+  static const Color accentDark = AppleTvColors.accentDark;
+  static const Color darkControlBg = AppleTvColors.darkControl;
+  static const Color lightTextPrimary = AppleTvColors.lightTextPrimary;
+  static const Color darkTextPrimary = AppleTvColors.darkTextPrimary;
+  static const Color closeHoverBg = AppleTvColors.closeHoverBg;
+  static const Color closePressedBg = AppleTvColors.closePressedBg;
+
+  static bool isDark(BuildContext context) => AppleTvColors.isDark(context);
+  static Color micaBase(BuildContext context) => AppleTvColors.canvas(context);
+  static Color layerBg(BuildContext context) => AppleTvColors.canvas(context);
+  static Color cardBg(BuildContext context) => AppleTvColors.cardBg(context);
+  static Color stroke(BuildContext context) => AppleTvColors.glassBorder(context);
+  static Color subtleHover(BuildContext context) =>
+      AppleTvColors.subtleHover(context);
+  static Color subtlePressed(BuildContext context) =>
+      AppleTvColors.subtlePressed(context);
 }
 
 /// Returns the default seed/accent color for the current platform.
 Color defaultAppThemeColor() {
-  return Platform.isWindows ? Win11Colors.accentLight : Colors.green;
+  return Platform.isWindows ? AppleTvColors.accentDark : Colors.green;
 }
 
-/// Whether the crisp Windows 11 Fluent desktop styling should be applied.
+/// Whether the Apple TV desktop theme is active.
 bool get useWin11Style => Platform.isWindows;
 
-/// Builds the application ThemeData, layering Windows 11 Fluent tokens on
-/// Windows while preserving stock Material 3 on other platforms.
+/// Builds the application ThemeData, applying the Apple TV cinematic glass
+/// theme on Windows while keeping stock Material 3 on other platforms.
 ThemeData buildAppTheme({
   required Brightness brightness,
   required String? fontFamily,
@@ -89,87 +126,93 @@ ThemeData buildAppTheme({
   }
 
   final isDark = brightness == Brightness.dark;
-  final seedColor = color ?? Win11Colors.accentLight;
+  final seedColor =
+      color ?? (isDark ? AppleTvColors.accentDark : AppleTvColors.accentLight);
   final baseScheme = colorScheme ??
       ColorScheme.fromSeed(
         seedColor: seedColor,
         brightness: brightness,
       );
 
-  final micaBase =
-      isDark ? Win11Colors.darkMicaBase : Win11Colors.lightMicaBase;
-  final layerBg = isDark ? Win11Colors.darkLayerBg : Win11Colors.lightLayerBg;
-  final cardBg = isDark ? Win11Colors.darkCardBg : Win11Colors.lightCardBg;
-  final controlBg =
-      isDark ? Win11Colors.darkControlBg : Win11Colors.lightControlBg;
-  final controlHover =
-      isDark ? Win11Colors.darkControlHover : Win11Colors.lightControlHover;
-  final stroke = isDark ? Win11Colors.darkStroke : Win11Colors.lightStroke;
-  final strongStroke =
-      isDark ? Win11Colors.darkStrongStroke : Win11Colors.lightStrongStroke;
+  final canvas = isDark ? AppleTvColors.darkCanvas : AppleTvColors.lightCanvas;
+  final cardBg = isDark ? AppleTvColors.darkCard : AppleTvColors.lightCard;
+  final elevated =
+      isDark ? AppleTvColors.darkElevated : AppleTvColors.lightElevated;
+  final control =
+      isDark ? AppleTvColors.darkControl : AppleTvColors.lightControl;
+  final stroke = isDark
+      ? Colors.white.withValues(alpha: 0.11)
+      : Colors.black.withValues(alpha: 0.08);
+  final strongStroke = isDark
+      ? Colors.white.withValues(alpha: 0.20)
+      : Colors.black.withValues(alpha: 0.14);
   final textPrimary =
-      isDark ? Win11Colors.darkTextPrimary : Win11Colors.lightTextPrimary;
-  final textSecondary =
-      isDark ? Win11Colors.darkTextSecondary : Win11Colors.lightTextSecondary;
+      isDark ? AppleTvColors.darkTextPrimary : AppleTvColors.lightTextPrimary;
+  final textSecondary = isDark
+      ? AppleTvColors.darkTextSecondary
+      : AppleTvColors.lightTextSecondary;
 
-  final winPrimary =
-      colorScheme != null ? colorScheme.primary : (isDark && seedColor == Win11Colors.accentLight ? Win11Colors.accentDark : baseScheme.primary);
-  final winOnPrimary =
-      colorScheme != null ? colorScheme.onPrimary : (isDark && seedColor == Win11Colors.accentLight ? const Color(0xFF002D4B) : baseScheme.onPrimary);
+  final accent = colorScheme != null
+      ? colorScheme.primary
+      : (seedColor == AppleTvColors.accentDark ||
+              seedColor == AppleTvColors.accentLight
+          ? (isDark ? AppleTvColors.accentDark : AppleTvColors.accentLight)
+          : baseScheme.primary);
+  final onAccent = colorScheme != null ? colorScheme.onPrimary : Colors.white;
 
   final scheme = baseScheme.copyWith(
-    primary: winPrimary,
-    onPrimary: winOnPrimary,
-    primaryContainer: layerBg,
+    primary: accent,
+    onPrimary: onAccent,
+    primaryContainer:
+        isDark ? Colors.white.withValues(alpha: 0.10) : Colors.white,
     onPrimaryContainer: textPrimary,
     secondaryContainer: isDark
-        ? winPrimary.withValues(alpha: 0.18)
-        : winPrimary.withValues(alpha: 0.10),
-    onSecondaryContainer: isDark ? Colors.white : textPrimary,
-    surface: layerBg,
+        ? Colors.white.withValues(alpha: 0.14)
+        : Colors.black.withValues(alpha: 0.07),
+    onSecondaryContainer: textPrimary,
+    surface: canvas,
     onSurface: textPrimary,
     onSurfaceVariant: textSecondary,
-    surfaceContainerLowest: isDark ? const Color(0xFF1A1A1A) : Colors.white,
-    surfaceContainerLow: cardBg,
-    surfaceContainer: micaBase,
-    surfaceContainerHigh: controlBg,
-    surfaceContainerHighest: controlHover,
+    surfaceContainerLowest: isDark ? Colors.black : Colors.white,
+    surfaceContainerLow:
+        isDark ? Colors.white.withValues(alpha: 0.065) : Colors.white,
+    surfaceContainer: cardBg,
+    surfaceContainerHigh: elevated,
+    surfaceContainerHighest: control,
     outline: strongStroke,
     outlineVariant: stroke,
-    shadow: Colors.black.withValues(alpha: isDark ? 0.45 : 0.12),
+    shadow: Colors.black.withValues(alpha: isDark ? 0.65 : 0.16),
   );
 
-  final resolvedFontFamily = fontFamily ?? 'Segoe UI Variable Text';
+  final resolvedFontFamily = fontFamily ?? 'SF Pro Display';
   const fontFallback = [
+    'SF Pro Text',
+    'Segoe UI Variable Display',
     'Segoe UI',
+    'PingFang SC',
     'Microsoft YaHei UI',
     'Microsoft YaHei',
     'MI_Sans_Regular',
   ];
 
   final cardShape = RoundedRectangleBorder(
-    borderRadius: BorderRadius.circular(8),
-    side: BorderSide(color: stroke, width: 1),
-  );
-
-  final controlShape = RoundedRectangleBorder(
-    borderRadius: BorderRadius.circular(4),
-    side: BorderSide(color: stroke, width: 1),
+    borderRadius: BorderRadius.circular(16),
+    side: BorderSide(color: stroke, width: 0.8),
   );
 
   final baseTheme = ThemeData(
     useMaterial3: true,
     brightness: brightness,
     colorScheme: scheme,
-    scaffoldBackgroundColor: layerBg,
-    canvasColor: layerBg,
+    scaffoldBackgroundColor: canvas,
+    canvasColor: canvas,
     splashFactory: NoSplash.splashFactory,
     highlightColor: Colors.transparent,
     hoverColor: isDark
-        ? Colors.white.withValues(alpha: 0.055)
-        : Colors.black.withValues(alpha: 0.038),
-    focusColor: winPrimary.withValues(alpha: 0.16),
-    visualDensity: VisualDensity.compact,
+        ? Colors.white.withValues(alpha: 0.08)
+        : Colors.black.withValues(alpha: 0.045),
+    focusColor: accent.withValues(alpha: 0.22),
+    visualDensity: VisualDensity.standard,
     fontFamily: resolvedFontFamily,
     fontFamilyFallback: fontFallback,
     pageTransitionsTheme: pageTransitionsTheme2024,
@@ -187,19 +230,20 @@ ThemeData buildAppTheme({
     iconTheme: IconThemeData(color: textSecondary, size: 20),
     dividerTheme: DividerThemeData(
       color: stroke,
-      thickness: 1,
+      thickness: 0.8,
       space: 1,
     ),
     appBarTheme: AppBarTheme(
-      backgroundColor: layerBg,
+      backgroundColor: Colors.transparent,
       foregroundColor: textPrimary,
       elevation: 0,
       scrolledUnderElevation: 0,
       surfaceTintColor: Colors.transparent,
       centerTitle: false,
       titleTextStyle: textTheme.titleLarge?.copyWith(
-        fontSize: 20,
-        fontWeight: FontWeight.w600,
+        fontSize: 22,
+        fontWeight: FontWeight.w700,
+        letterSpacing: -0.3,
         color: textPrimary,
       ),
     ),
@@ -212,51 +256,54 @@ ThemeData buildAppTheme({
       clipBehavior: Clip.antiAlias,
     ),
     dialogTheme: DialogThemeData(
-      backgroundColor: isDark ? const Color(0xFF2B2B2B) : Colors.white,
+      backgroundColor:
+          isDark ? const Color(0xFF1E1E21) : const Color(0xFFFCFCFD),
       surfaceTintColor: Colors.transparent,
-      elevation: 8,
-      shadowColor: Colors.black.withValues(alpha: isDark ? 0.55 : 0.18),
+      elevation: 16,
+      shadowColor: Colors.black.withValues(alpha: isDark ? 0.72 : 0.22),
       shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(8),
-        side: BorderSide(color: strongStroke.withValues(alpha: 0.7), width: 1),
+        borderRadius: BorderRadius.circular(20),
+        side: BorderSide(color: stroke, width: 1),
       ),
       titleTextStyle: textTheme.titleMedium?.copyWith(
-        fontSize: 18,
-        fontWeight: FontWeight.w600,
+        fontSize: 19,
+        fontWeight: FontWeight.w700,
+        letterSpacing: -0.2,
         color: textPrimary,
       ),
     ),
     bottomSheetTheme: BottomSheetThemeData(
-      backgroundColor: isDark ? const Color(0xFF2B2B2B) : Colors.white,
+      backgroundColor:
+          isDark ? const Color(0xFF1A1A1D) : const Color(0xFFFCFCFD),
       surfaceTintColor: Colors.transparent,
-      elevation: 8,
+      elevation: 16,
       shape: RoundedRectangleBorder(
-        borderRadius: const BorderRadius.vertical(top: Radius.circular(8)),
+        borderRadius: const BorderRadius.vertical(top: Radius.circular(22)),
         side: BorderSide(color: stroke, width: 1),
       ),
     ),
     popupMenuTheme: PopupMenuThemeData(
-      color: isDark ? const Color(0xFF2C2C2C) : const Color(0xFFF9F9F9),
+      color: isDark ? const Color(0xFF232326) : const Color(0xFFFCFCFD),
       surfaceTintColor: Colors.transparent,
-      elevation: 6,
-      shadowColor: Colors.black.withValues(alpha: isDark ? 0.45 : 0.14),
+      elevation: 12,
+      shadowColor: Colors.black.withValues(alpha: isDark ? 0.65 : 0.18),
       shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(8),
-        side: BorderSide(color: stroke, width: 1),
+        borderRadius: BorderRadius.circular(14),
+        side: BorderSide(color: stroke, width: 0.9),
       ),
     ),
     menuTheme: MenuThemeData(
       style: MenuStyle(
         backgroundColor: WidgetStatePropertyAll(
-          isDark ? const Color(0xFF2C2C2C) : const Color(0xFFF9F9F9),
+          isDark ? const Color(0xFF232326) : const Color(0xFFFCFCFD),
         ),
         surfaceTintColor: const WidgetStatePropertyAll(Colors.transparent),
-        elevation: const WidgetStatePropertyAll(6),
-        padding: const WidgetStatePropertyAll(EdgeInsets.all(4)),
+        elevation: const WidgetStatePropertyAll(12),
+        padding: const WidgetStatePropertyAll(EdgeInsets.all(6)),
         shape: WidgetStatePropertyAll(
           RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(8),
-            side: BorderSide(color: stroke, width: 1),
+            borderRadius: BorderRadius.circular(14),
+            side: BorderSide(color: stroke, width: 0.9),
           ),
         ),
       ),
@@ -264,9 +311,9 @@ ThemeData buildAppTheme({
     menuButtonTheme: MenuButtonThemeData(
       style: ButtonStyle(
         shape: WidgetStatePropertyAll(
-          RoundedRectangleBorder(borderRadius: BorderRadius.circular(4)),
+          RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
         ),
-        minimumSize: const WidgetStatePropertyAll(Size(0, 34)),
+        minimumSize: const WidgetStatePropertyAll(Size(0, 36)),
       ),
     ),
     filledButtonTheme: FilledButtonThemeData(
@@ -275,45 +322,49 @@ ThemeData buildAppTheme({
         backgroundColor: WidgetStateProperty.resolveWith((states) {
           if (states.contains(WidgetState.disabled)) {
             return isDark
-                ? Colors.white.withValues(alpha: 0.08)
-                : Colors.black.withValues(alpha: 0.06);
-          }
-          if (states.contains(WidgetState.pressed)) {
-            return winPrimary.withValues(alpha: 0.85);
+                ? Colors.white.withValues(alpha: 0.10)
+                : Colors.black.withValues(alpha: 0.08);
           }
           if (states.contains(WidgetState.hovered)) {
-            return winPrimary.withValues(alpha: 0.92);
+            return isDark ? Colors.white.withValues(alpha: 0.92) : accent.withValues(alpha: 0.90);
           }
-          return winPrimary;
+          return isDark ? Colors.white : accent;
         }),
         foregroundColor: WidgetStateProperty.resolveWith((states) {
           if (states.contains(WidgetState.disabled)) {
             return textSecondary.withValues(alpha: 0.5);
           }
-          return winOnPrimary;
+          return isDark ? Colors.black : Colors.white;
         }),
-        minimumSize: const WidgetStatePropertyAll(Size(64, 34)),
+        minimumSize: const WidgetStatePropertyAll(Size(72, 38)),
         padding: const WidgetStatePropertyAll(
-          EdgeInsets.symmetric(horizontal: 14, vertical: 6),
+          EdgeInsets.symmetric(horizontal: 20, vertical: 10),
         ),
-        shape: WidgetStatePropertyAll(
-          RoundedRectangleBorder(borderRadius: BorderRadius.circular(4)),
+        textStyle: WidgetStatePropertyAll(
+          textTheme.labelLarge?.copyWith(fontWeight: FontWeight.w600),
         ),
+        shape: const WidgetStatePropertyAll(StadiumBorder()),
       ),
     ),
     elevatedButtonTheme: ElevatedButtonThemeData(
       style: ButtonStyle(
         elevation: const WidgetStatePropertyAll(0),
         backgroundColor: WidgetStateProperty.resolveWith((states) {
-          if (states.contains(WidgetState.hovered)) return controlHover;
-          return controlBg;
+          if (states.contains(WidgetState.hovered)) {
+            return isDark
+                ? Colors.white.withValues(alpha: 0.18)
+                : Colors.black.withValues(alpha: 0.08);
+          }
+          return isDark
+              ? Colors.white.withValues(alpha: 0.11)
+              : Colors.black.withValues(alpha: 0.05);
         }),
         foregroundColor: WidgetStatePropertyAll(textPrimary),
-        minimumSize: const WidgetStatePropertyAll(Size(64, 34)),
+        minimumSize: const WidgetStatePropertyAll(Size(72, 38)),
         padding: const WidgetStatePropertyAll(
-          EdgeInsets.symmetric(horizontal: 14, vertical: 6),
+          EdgeInsets.symmetric(horizontal: 18, vertical: 10),
         ),
-        shape: WidgetStatePropertyAll(controlShape),
+        shape: const WidgetStatePropertyAll(StadiumBorder()),
       ),
     ),
     outlinedButtonTheme: OutlinedButtonThemeData(
@@ -321,175 +372,168 @@ ThemeData buildAppTheme({
         backgroundColor: WidgetStateProperty.resolveWith((states) {
           if (states.contains(WidgetState.hovered)) {
             return isDark
-                ? Colors.white.withValues(alpha: 0.06)
-                : Colors.black.withValues(alpha: 0.035);
+                ? Colors.white.withValues(alpha: 0.12)
+                : Colors.black.withValues(alpha: 0.05);
           }
-          return controlBg;
+          return isDark
+              ? Colors.white.withValues(alpha: 0.06)
+              : Colors.transparent;
         }),
         foregroundColor: WidgetStatePropertyAll(textPrimary),
-        minimumSize: const WidgetStatePropertyAll(Size(64, 34)),
+        minimumSize: const WidgetStatePropertyAll(Size(72, 38)),
         padding: const WidgetStatePropertyAll(
-          EdgeInsets.symmetric(horizontal: 14, vertical: 6),
+          EdgeInsets.symmetric(horizontal: 18, vertical: 10),
         ),
-        side: WidgetStatePropertyAll(BorderSide(color: strongStroke, width: 1)),
-        shape: WidgetStatePropertyAll(
-          RoundedRectangleBorder(borderRadius: BorderRadius.circular(4)),
-        ),
+        side: WidgetStatePropertyAll(BorderSide(color: stroke, width: 1)),
+        shape: const WidgetStatePropertyAll(StadiumBorder()),
       ),
     ),
     textButtonTheme: TextButtonThemeData(
       style: ButtonStyle(
-        minimumSize: const WidgetStatePropertyAll(Size(48, 32)),
+        minimumSize: const WidgetStatePropertyAll(Size(48, 34)),
         padding: const WidgetStatePropertyAll(
-          EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+          EdgeInsets.symmetric(horizontal: 14, vertical: 8),
         ),
-        shape: WidgetStatePropertyAll(
-          RoundedRectangleBorder(borderRadius: BorderRadius.circular(4)),
-        ),
+        shape: const WidgetStatePropertyAll(StadiumBorder()),
       ),
     ),
     iconButtonTheme: IconButtonThemeData(
       style: ButtonStyle(
-        shape: WidgetStatePropertyAll(
-          RoundedRectangleBorder(borderRadius: BorderRadius.circular(4)),
-        ),
+        shape: const WidgetStatePropertyAll(CircleBorder()),
       ),
     ),
     floatingActionButtonTheme: FloatingActionButtonThemeData(
-      elevation: 2,
-      highlightElevation: 2,
-      backgroundColor: cardBg,
+      elevation: 8,
+      highlightElevation: 4,
+      backgroundColor:
+          isDark ? const Color(0xFF28282B).withValues(alpha: 0.90) : Colors.white.withValues(alpha: 0.92),
       foregroundColor: textPrimary,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(6),
-        side: BorderSide(color: stroke, width: 1),
-      ),
-      sizeConstraints: const BoxConstraints.tightFor(width: 40, height: 40),
+      shape: CircleBorder(side: BorderSide(color: stroke, width: 0.9)),
+      sizeConstraints: const BoxConstraints.tightFor(width: 44, height: 44),
     ),
     chipTheme: baseTheme.chipTheme.copyWith(
-      backgroundColor: controlBg,
-      selectedColor: scheme.secondaryContainer,
-      side: BorderSide(color: stroke, width: 1),
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(4)),
+      backgroundColor: isDark
+          ? Colors.white.withValues(alpha: 0.08)
+          : Colors.black.withValues(alpha: 0.05),
+      selectedColor: isDark ? Colors.white : Colors.black,
+      side: BorderSide(color: stroke, width: 0.8),
+      shape: const StadiumBorder(),
       labelStyle: textTheme.bodySmall?.copyWith(color: textPrimary),
-      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
     ),
     inputDecorationTheme: InputDecorationTheme(
       filled: true,
-      fillColor: controlBg,
+      fillColor: isDark
+          ? Colors.white.withValues(alpha: 0.08)
+          : Colors.black.withValues(alpha: 0.05),
       isDense: true,
-      contentPadding: const EdgeInsets.symmetric(horizontal: 10, vertical: 9),
+      contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
       border: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(4),
-        borderSide: BorderSide(color: stroke, width: 1),
+        borderRadius: BorderRadius.circular(12),
+        borderSide: BorderSide(color: stroke, width: 0.8),
       ),
       enabledBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(4),
-        borderSide: BorderSide(color: stroke, width: 1),
+        borderRadius: BorderRadius.circular(12),
+        borderSide: BorderSide(color: stroke, width: 0.8),
       ),
       focusedBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(4),
-        borderSide: BorderSide(color: winPrimary, width: 1.5),
+        borderRadius: BorderRadius.circular(12),
+        borderSide: BorderSide(color: accent, width: 1.4),
       ),
     ),
     switchTheme: SwitchThemeData(
-      thumbColor: WidgetStateProperty.resolveWith((states) {
-        if (states.contains(WidgetState.disabled)) {
-          return textSecondary.withValues(alpha: 0.4);
-        }
-        if (states.contains(WidgetState.selected)) {
-          return winOnPrimary;
-        }
-        return textSecondary;
-      }),
+      thumbColor: const WidgetStatePropertyAll(Colors.white),
       trackColor: WidgetStateProperty.resolveWith((states) {
         if (states.contains(WidgetState.selected)) {
-          return states.contains(WidgetState.disabled)
-              ? winPrimary.withValues(alpha: 0.35)
-              : winPrimary;
+          return isDark
+              ? AppleTvColors.switchActiveDark
+              : AppleTvColors.switchActiveLight;
         }
-        return Colors.transparent;
+        return isDark
+            ? Colors.white.withValues(alpha: 0.18)
+            : Colors.black.withValues(alpha: 0.14);
       }),
-      trackOutlineColor: WidgetStateProperty.resolveWith((states) {
-        if (states.contains(WidgetState.selected)) return Colors.transparent;
-        return strongStroke;
-      }),
-      trackOutlineWidth: const WidgetStatePropertyAll(1),
+      trackOutlineColor: const WidgetStatePropertyAll(Colors.transparent),
     ),
     checkboxTheme: CheckboxThemeData(
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(3)),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(6)),
       side: BorderSide(color: strongStroke, width: 1.2),
     ),
     sliderTheme: SliderThemeData(
       trackHeight: 4,
-      activeTrackColor: winPrimary,
-      inactiveTrackColor: strongStroke.withValues(alpha: 0.6),
-      thumbColor: winPrimary,
-      overlayColor: winPrimary.withValues(alpha: 0.14),
-      thumbShape: const RoundSliderThumbShape(enabledThumbRadius: 7),
+      activeTrackColor: isDark ? Colors.white : accent,
+      inactiveTrackColor: isDark
+          ? Colors.white.withValues(alpha: 0.22)
+          : Colors.black.withValues(alpha: 0.14),
+      thumbColor: Colors.white,
+      overlayColor: accent.withValues(alpha: 0.18),
+      thumbShape: const RoundSliderThumbShape(enabledThumbRadius: 7.5),
       overlayShape: const RoundSliderOverlayShape(overlayRadius: 14),
       showValueIndicator: ShowValueIndicator.onDrag,
     ),
     progressIndicatorTheme: ProgressIndicatorThemeData(
-      color: winPrimary,
-      linearTrackColor: stroke,
+      color: isDark ? Colors.white : accent,
+      linearTrackColor: isDark
+          ? Colors.white.withValues(alpha: 0.16)
+          : Colors.black.withValues(alpha: 0.08),
       linearMinHeight: 3,
     ),
     tabBarTheme: TabBarThemeData(
-      dividerColor: stroke,
-      indicatorColor: winPrimary,
+      dividerColor: Colors.transparent,
+      indicatorColor: isDark ? Colors.white : textPrimary,
       indicatorSize: TabBarIndicatorSize.label,
       labelColor: textPrimary,
       unselectedLabelColor: textSecondary,
-      labelStyle: textTheme.bodyMedium?.copyWith(fontWeight: FontWeight.w600),
+      labelStyle: textTheme.bodyMedium?.copyWith(fontWeight: FontWeight.w700),
       unselectedLabelStyle: textTheme.bodyMedium,
     ),
     listTileTheme: ListTileThemeData(
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(4)),
-      dense: true,
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
       iconColor: textSecondary,
     ),
     snackBarTheme: SnackBarThemeData(
       behavior: SnackBarBehavior.floating,
-      backgroundColor: isDark ? const Color(0xFF333333) : const Color(0xFFFDFDFD),
+      backgroundColor: isDark
+          ? const Color(0xFF28282B).withValues(alpha: 0.94)
+          : Colors.white.withValues(alpha: 0.95),
       contentTextStyle: textTheme.bodyMedium?.copyWith(color: textPrimary),
-      elevation: 6,
+      elevation: 10,
       shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(6),
-        side: BorderSide(color: stroke, width: 1),
+        borderRadius: BorderRadius.circular(14),
+        side: BorderSide(color: stroke, width: 0.9),
       ),
     ),
     tooltipTheme: TooltipThemeData(
-      waitDuration: const Duration(milliseconds: 450),
+      waitDuration: const Duration(milliseconds: 420),
       decoration: BoxDecoration(
-        color: isDark ? const Color(0xFF303030) : const Color(0xFFFDFDFD),
-        borderRadius: BorderRadius.circular(4),
-        border: Border.all(color: stroke, width: 1),
+        color: isDark ? const Color(0xFF2A2A2D) : const Color(0xFFFFFFFF),
+        borderRadius: BorderRadius.circular(10),
+        border: Border.all(color: stroke, width: 0.8),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withValues(alpha: isDark ? 0.35 : 0.12),
-            blurRadius: 8,
-            offset: const Offset(0, 2),
+            color: Colors.black.withValues(alpha: isDark ? 0.5 : 0.14),
+            blurRadius: 12,
+            offset: const Offset(0, 4),
           ),
         ],
       ),
       textStyle: textTheme.bodySmall?.copyWith(color: textPrimary),
-      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
     ),
     scrollbarTheme: ScrollbarThemeData(
       thickness: WidgetStateProperty.resolveWith((states) {
         if (states.contains(WidgetState.hovered) ||
             states.contains(WidgetState.dragged)) {
-          return 6;
+          return 7;
         }
-        return 3;
+        return 4;
       }),
-      radius: const Radius.circular(4),
+      radius: const Radius.circular(999),
       thumbColor: WidgetStateProperty.resolveWith((states) {
-        final alpha = states.contains(WidgetState.hovered) ? 0.55 : 0.32;
+        final alpha = states.contains(WidgetState.hovered) ? 0.5 : 0.25;
         return (isDark ? Colors.white : Colors.black).withValues(alpha: alpha);
       }),
-      crossAxisMargin: 2,
+      crossAxisMargin: 3,
     ),
   );
 }

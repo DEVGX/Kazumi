@@ -1,11 +1,10 @@
-name: "Build Windows 11 Style x64"
+name: "Build Windows Apple TV Style x64"
 
 on:
   workflow_dispatch:
   push:
     branches:
-      - win11-theme
-      - main
+      - apple-tv-theme
 
 env:
   DANDANAPI_APPID: ${{ secrets.DANDANAPI_APPID }}
@@ -15,7 +14,7 @@ env:
 
 jobs:
   build-windows-x64:
-    name: "Build Windows x64 (Win11 Theme)"
+    name: "Build Windows x64 (Apple TV Theme)"
     runs-on: windows-latest
     permissions:
       contents: read
@@ -62,11 +61,11 @@ jobs:
 
       - name: Package zip artifact
         shell: pwsh
-        run: Compress-Archive -Path build/windows/x64/runner/Release/* -DestinationPath Kazumi_win11_x64.zip -Force
+        run: Compress-Archive -Path build/windows/x64/runner/Release/* -DestinationPath Kazumi_apple_tv_x64.zip -Force
 
       - name: Upload Windows x64 artifact
         uses: actions/upload-artifact@v4
         with:
-          name: Kazumi_win11_x64
-          path: Kazumi_win11_x64.zip
+          name: Kazumi_apple_tv_x64
+          path: Kazumi_apple_tv_x64.zip
           retention-days: 30

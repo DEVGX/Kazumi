@@ -95,15 +95,15 @@ class _SplitListRowState extends State<SplitListRow> {
     final theme = Theme.of(context);
     final colors = theme.colorScheme;
     if (Platform.isWindows) {
-      final stroke = Win11Colors.stroke(context);
+      final stroke = AppleTvColors.glassBorder(context);
       final radius = BorderRadius.vertical(
-        top: Radius.circular(widget.first ? 8 : 2),
-        bottom: Radius.circular(widget.last ? 8 : 2),
+        top: Radius.circular(widget.first ? 16 : 4),
+        bottom: Radius.circular(widget.last ? 16 : 4),
       );
       final child = ListTileTheme(
         data: theme.listTileTheme.copyWith(
           contentPadding:
-              const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
+              const EdgeInsets.symmetric(horizontal: 18, vertical: 6),
           titleTextStyle:
               theme.textTheme.bodyLarge?.copyWith(color: colors.onSurface),
           subtitleTextStyle: theme.textTheme.bodyMedium
@@ -121,10 +121,10 @@ class _SplitListRowState extends State<SplitListRow> {
         animationDuration: Duration.zero,
         color: widget.selected
             ? colors.secondaryContainer
-            : (widget.color ?? colors.surfaceContainerLow),
+            : (widget.color ?? AppleTvColors.cardBg(context)),
         shape: RoundedRectangleBorder(
           borderRadius: radius,
-          side: BorderSide(color: stroke, width: 1),
+          side: BorderSide(color: stroke, width: 0.8),
         ),
         clipBehavior: Clip.antiAlias,
         child: _SplitRowScope(
