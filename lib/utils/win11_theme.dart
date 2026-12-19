@@ -1,33 +1,44 @@
 import 'dart:io';
 
 import 'package:flutter/material.dart';
+import 'package:kazumi/utils/apple_squircle.dart';
 import 'package:kazumi/utils/constants.dart';
 
-/// Apple TV (tvOS / cinematic glass) palette & geometry tokens.
+/// Apple TV (tvOS / HIG Liquid Glass + Standard Materials) palette tokens.
+/// Contrast values aligned with apple-design-skill `references/tokens.md`.
 abstract final class AppleTvColors {
-  // Apple system accent blue.
+  // Accent tokens verified for >= 4.5:1 contrast with white button text.
   static const Color accentDark = Color(0xFF0A84FF);
-  static const Color accentLight = Color(0xFF0071E3);
+  static const Color accentFillDark = Color(0xFF0974DF);
+  static const Color accentTextDark = Color(0xFF3F9EFF);
+  static const Color accentLight = Color(0xFF007AFF);
+  static const Color accentFillLight = Color(0xFF0071EC);
+  static const Color accentTextLight = Color(0xFF0062CE);
+
   static const Color switchActiveDark = Color(0xFF30D158);
   static const Color switchActiveLight = Color(0xFF34C759);
 
-  // Dark cinema hierarchy (default).
+  // Dark cinema hierarchy (default): semantic systemGroupedBackground / secondarySystemGroupedBackground.
   static const Color darkCanvas = Color(0xFF000000);
-  static const Color darkLayer = Color(0xFF0D0D0F);
+  static const Color darkLayer = Color(0xFF0A0A0C);
   static const Color darkCard = Color(0xFF1C1C1E);
-  static const Color darkElevated = Color(0xFF242426);
-  static const Color darkControl = Color(0xFF2C2C2E);
+  static const Color darkElevated = Color(0xFF2C2C2E);
+  static const Color darkControl = Color(0xFF3A3A3C);
   static const Color darkTextPrimary = Color(0xFFFFFFFF);
-  static const Color darkTextSecondary = Color(0xFF98989D);
+  static const Color darkTextSecondary = Color(0x99EBEBF5); // rgba(235,235,245,0.60)
+  static const Color darkTextTertiary = Color(0x66EBEBF5);
+  static const Color darkSeparator = Color(0xFF2C2C2E);
 
-  // Light Apple glass hierarchy.
-  static const Color lightCanvas = Color(0xFFF5F5F7);
-  static const Color lightLayer = Color(0xFFF5F5F7);
+  // Light Apple grouped hierarchy.
+  static const Color lightCanvas = Color(0xFFF2F2F7);
+  static const Color lightLayer = Color(0xFFF2F2F7);
   static const Color lightCard = Color(0xFFFFFFFF);
   static const Color lightElevated = Color(0xFFFFFFFF);
-  static const Color lightControl = Color(0xFFECECEE);
-  static const Color lightTextPrimary = Color(0xFF1D1D1F);
-  static const Color lightTextSecondary = Color(0xFF6E6E73);
+  static const Color lightControl = Color(0xFFE5E5EA);
+  static const Color lightTextPrimary = Color(0xFF000000);
+  static const Color lightTextSecondary = Color(0xBA3C3C43); // rgba(60,60,67,0.73) >= 4.5:1
+  static const Color lightTextTertiary = Color(0x993C3C43);
+  static const Color lightSeparator = Color(0xFFDCDCE1);
 
   // Window close hover red.
   static const Color closeHoverBg = Color(0xFFE5484D);
@@ -39,34 +50,38 @@ abstract final class AppleTvColors {
   static Color canvas(BuildContext context) =>
       isDark(context) ? darkCanvas : lightCanvas;
 
-  static Color cardBg(BuildContext context) => isDark(context)
-      ? Colors.white.withValues(alpha: 0.065)
-      : Colors.white.withValues(alpha: 0.88);
+  /// Standard opaque elevated material for the content layer (no Liquid Glass).
+  static Color cardBg(BuildContext context) =>
+      isDark(context) ? darkCard : lightCard;
 
-  static Color glassFill(BuildContext context, {double opacity = 0.11}) =>
-      isDark(context)
-          ? const Color(0xFF1C1C1E).withValues(alpha: 0.68)
-          : Colors.white.withValues(alpha: 0.72);
+  static Color separator(BuildContext context) =>
+      isDark(context) ? darkSeparator : lightSeparator;
 
-  static Color glassPillFill(BuildContext context) => isDark(context)
-      ? Colors.white.withValues(alpha: 0.10)
-      : Colors.black.withValues(alpha: 0.055);
+  static Color controlFill(BuildContext context) => isDark(context)
+      ? const Color(0x3D787880) // rgba(120,120,128,0.24)
+      : const Color(0x1F787880); // rgba(120,120,128,0.12)
+
+  static Color accentFill(BuildContext context) =>
+      isDark(context) ? accentFillDark : accentFillLight;
+
+  static Color accentText(BuildContext context) =>
+      isDark(context) ? accentTextDark : accentTextLight;
 
   static Color glassBorder(BuildContext context) => isDark(context)
       ? Colors.white.withValues(alpha: 0.12)
       : Colors.black.withValues(alpha: 0.08);
 
   static Color specularHighlight(BuildContext context) => isDark(context)
-      ? Colors.white.withValues(alpha: 0.28)
-      : Colors.black.withValues(alpha: 0.14);
+      ? Colors.white.withValues(alpha: 0.34)
+      : Colors.black.withValues(alpha: 0.18);
 
   static Color subtleHover(BuildContext context) => isDark(context)
-      ? Colors.white.withValues(alpha: 0.11)
-      : Colors.black.withValues(alpha: 0.06);
+      ? Colors.white.withValues(alpha: 0.09)
+      : Colors.black.withValues(alpha: 0.045);
 
   static Color subtlePressed(BuildContext context) => isDark(context)
-      ? Colors.white.withValues(alpha: 0.07)
-      : Colors.black.withValues(alpha: 0.04);
+      ? Colors.white.withValues(alpha: 0.06)
+      : Colors.black.withValues(alpha: 0.03);
 
   static Color textPrimary(BuildContext context) =>
       isDark(context) ? darkTextPrimary : lightTextPrimary;
@@ -174,8 +189,7 @@ ThemeData buildAppTheme({
     onSurface: textPrimary,
     onSurfaceVariant: textSecondary,
     surfaceContainerLowest: isDark ? Colors.black : Colors.white,
-    surfaceContainerLow:
-        isDark ? Colors.white.withValues(alpha: 0.065) : Colors.white,
+    surfaceContainerLow: cardBg,
     surfaceContainer: cardBg,
     surfaceContainerHigh: elevated,
     surfaceContainerHighest: control,
@@ -195,8 +209,8 @@ ThemeData buildAppTheme({
     'MI_Sans_Regular',
   ];
 
-  final cardShape = RoundedRectangleBorder(
-    borderRadius: BorderRadius.circular(16),
+  final cardShape = AppleSquircleBorder.circular(
+    14,
     side: BorderSide(color: stroke, width: 0.8),
   );
 
@@ -257,13 +271,13 @@ ThemeData buildAppTheme({
     ),
     dialogTheme: DialogThemeData(
       backgroundColor:
-          isDark ? const Color(0xFF1E1E21) : const Color(0xFFFCFCFD),
+          isDark ? const Color(0xFF1C1C1E) : const Color(0xFFFFFFFF),
       surfaceTintColor: Colors.transparent,
       elevation: 16,
       shadowColor: Colors.black.withValues(alpha: isDark ? 0.72 : 0.22),
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(20),
-        side: BorderSide(color: stroke, width: 1),
+      shape: AppleSquircleBorder.circular(
+        22,
+        side: BorderSide(color: stroke, width: 0.9),
       ),
       titleTextStyle: textTheme.titleMedium?.copyWith(
         fontSize: 19,
@@ -274,36 +288,36 @@ ThemeData buildAppTheme({
     ),
     bottomSheetTheme: BottomSheetThemeData(
       backgroundColor:
-          isDark ? const Color(0xFF1A1A1D) : const Color(0xFFFCFCFD),
+          isDark ? const Color(0xFF1C1C1E) : const Color(0xFFFFFFFF),
       surfaceTintColor: Colors.transparent,
       elevation: 16,
-      shape: RoundedRectangleBorder(
+      shape: AppleSquircleBorder(
         borderRadius: const BorderRadius.vertical(top: Radius.circular(22)),
-        side: BorderSide(color: stroke, width: 1),
+        side: BorderSide(color: stroke, width: 0.9),
       ),
     ),
     popupMenuTheme: PopupMenuThemeData(
-      color: isDark ? const Color(0xFF232326) : const Color(0xFFFCFCFD),
+      color: isDark ? const Color(0xFF232326) : const Color(0xFFFFFFFF),
       surfaceTintColor: Colors.transparent,
       elevation: 12,
       shadowColor: Colors.black.withValues(alpha: isDark ? 0.65 : 0.18),
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(14),
-        side: BorderSide(color: stroke, width: 0.9),
+      shape: AppleSquircleBorder.circular(
+        14,
+        side: BorderSide(color: stroke, width: 0.8),
       ),
     ),
     menuTheme: MenuThemeData(
       style: MenuStyle(
         backgroundColor: WidgetStatePropertyAll(
-          isDark ? const Color(0xFF232326) : const Color(0xFFFCFCFD),
+          isDark ? const Color(0xFF232326) : const Color(0xFFFFFFFF),
         ),
         surfaceTintColor: const WidgetStatePropertyAll(Colors.transparent),
         elevation: const WidgetStatePropertyAll(12),
         padding: const WidgetStatePropertyAll(EdgeInsets.all(6)),
         shape: WidgetStatePropertyAll(
-          RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(14),
-            side: BorderSide(color: stroke, width: 0.9),
+          AppleSquircleBorder.circular(
+            14,
+            side: BorderSide(color: stroke, width: 0.8),
           ),
         ),
       ),
@@ -311,7 +325,7 @@ ThemeData buildAppTheme({
     menuButtonTheme: MenuButtonThemeData(
       style: ButtonStyle(
         shape: WidgetStatePropertyAll(
-          RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+          AppleSquircleBorder.circular(10),
         ),
         minimumSize: const WidgetStatePropertyAll(Size(0, 36)),
       ),
@@ -488,19 +502,19 @@ ThemeData buildAppTheme({
       unselectedLabelStyle: textTheme.bodyMedium,
     ),
     listTileTheme: ListTileThemeData(
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+      shape: AppleSquircleBorder.circular(10),
       iconColor: textSecondary,
     ),
     snackBarTheme: SnackBarThemeData(
       behavior: SnackBarBehavior.floating,
       backgroundColor: isDark
-          ? const Color(0xFF28282B).withValues(alpha: 0.94)
-          : Colors.white.withValues(alpha: 0.95),
+          ? const Color(0xFF2C2C2E).withValues(alpha: 0.96)
+          : Colors.white.withValues(alpha: 0.96),
       contentTextStyle: textTheme.bodyMedium?.copyWith(color: textPrimary),
       elevation: 10,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(14),
-        side: BorderSide(color: stroke, width: 0.9),
+      shape: AppleSquircleBorder.circular(
+        14,
+        side: BorderSide(color: stroke, width: 0.8),
       ),
     ),
     tooltipTheme: TooltipThemeData(

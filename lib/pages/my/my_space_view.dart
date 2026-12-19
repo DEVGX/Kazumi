@@ -4,6 +4,7 @@ import 'package:kazumi/bean/settings/settings_list.dart';
 import 'package:kazumi/bean/widget/content_section.dart';
 import 'package:kazumi/bean/widget/state_presentation.dart';
 import 'package:kazumi/modules/my/watch_stats.dart';
+import 'package:kazumi/utils/apple_squircle.dart';
 import 'package:kazumi/utils/win11_theme.dart';
 import 'package:material_new_shapes/material_new_shapes.dart';
 
@@ -33,6 +34,9 @@ class MySpaceView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    if (Platform.isWindows) {
+      return _AppleMySpaceView(stats: stats, onOpen: onOpen);
+    }
     return LayoutBuilder(builder: (context, constraints) {
       final inset = constraints.maxWidth < 600 ? 16.0 : 32.0;
       final width = constraints.maxWidth - inset * 2;
@@ -243,16 +247,14 @@ class _WatchStatsPanel extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
-    final isAppleTv = Platform.isWindows;
+    final isWin11 = Platform.isWindows;
     return Material(
-      color: isAppleTv
-          ? AppleTvColors.cardBg(context)
-          : (compact ? colors.primaryContainer : colors.surfaceContainerLow),
+      color: compact ? colors.primaryContainer : colors.surfaceContainerLow,
       shape: RoundedRectangleBorder(
         borderRadius:
-            BorderRadius.circular(isAppleTv ? 18 : (compact ? 28 : 48)),
-        side: isAppleTv
-            ? BorderSide(color: AppleTvColors.glassBorder(context), width: 0.8)
+            BorderRadius.circular(isWin11 ? 8 : (compact ? 28 : 48)),
+        side: isWin11
+            ? BorderSide(color: Win11Colors.stroke(context), width: 1)
             : BorderSide.none,
       ),
       child: Padding(
@@ -408,7 +410,7 @@ class _RulesTile extends StatelessWidget {
       color: colors.primary,
       foreground: colors.onPrimary,
       radius: Platform.isWindows
-          ? const BorderRadius.all(Radius.circular(18))
+          ? const BorderRadius.all(Radius.circular(8))
           : const BorderRadius.only(
               topLeft: Radius.circular(28),
               topRight: Radius.circular(64),
@@ -523,17 +525,14 @@ class _PreferencesPanel extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
-    final isAppleTv = Platform.isWindows;
+    final isWin11 = Platform.isWindows;
     return Material(
-      color: isAppleTv
-          ? AppleTvColors.cardBg(context)
-          : colors.surfaceContainerLow,
+      color: colors.surfaceContainerLow,
       shape: RoundedRectangleBorder(
-        borderRadius: isAppleTv
-            ? const BorderRadius.all(Radius.circular(18))
-            : _tileRadius,
-        side: isAppleTv
-            ? BorderSide(color: AppleTvColors.glassBorder(context), width: 0.8)
+        borderRadius:
+            isWin11 ? const BorderRadius.all(Radius.circular(8)) : _tileRadius,
+        side: isWin11
+            ? BorderSide(color: Win11Colors.stroke(context), width: 1)
             : BorderSide.none,
       ),
       child: Padding(
@@ -600,7 +599,7 @@ class _PreferenceAction extends StatelessWidget {
       color: colors.secondaryContainer,
       foreground: colors.onSecondaryContainer,
       radius: Platform.isWindows
-          ? const BorderRadius.all(Radius.circular(14))
+          ? const BorderRadius.all(Radius.circular(6))
           : BorderRadius.horizontal(
               left: Radius.circular(first ? 24 : 8),
               right: Radius.circular(last ? 24 : 8),
@@ -632,6 +631,50 @@ class MySettingsButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    if (Platform.isWindows) {
+      return Tooltip(
+        message: '全部设置',
+        child: MouseRegion(
+          cursor: SystemMouseCursors.click,
+          child: GestureDetector(
+            onTap: onTap,
+            child: Container(
+              height: 34,
+              padding: const EdgeInsets.symmetric(horizontal: 14),
+              decoration: ShapeDecoration(
+                color: AppleTvColors.controlFill(context),
+                shape: AppleSquircleBorder.circular(
+                  999,
+                  side: BorderSide(
+                    color: AppleTvColors.glassBorder(context),
+                    width: 0.7,
+                  ),
+                ),
+              ),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Icon(
+                    Icons.tune_rounded,
+                    size: 15,
+                    color: AppleTvColors.textPrimary(context),
+                  ),
+                  const SizedBox(width: 6),
+                  Text(
+                    '全部设置',
+                    style: TextStyle(
+                      fontSize: 13,
+                      fontWeight: FontWeight.w600,
+                      color: AppleTvColors.textPrimary(context),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      );
+    }
     final colors = Theme.of(context).colorScheme;
     return Tooltip(
       message: '全部设置',
@@ -664,7 +707,7 @@ class _ArrowCue extends StatelessWidget {
           height: 32,
           decoration: BoxDecoration(
               color: color,
-              borderRadius: BorderRadius.circular(Platform.isWindows ? 999 : 20)),
+              borderRadius: BorderRadius.circular(Platform.isWindows ? 6 : 20)),
           child: Icon(Icons.arrow_forward_rounded, color: foreground, size: 20),
         ),
       );
@@ -694,10 +737,10 @@ class _ExpressiveActionState extends State<_ExpressiveAction> {
 
   @override
   Widget build(BuildContext context) {
-    final isAppleTv = Platform.isWindows;
+    final isWin11 = Platform.isWindows;
     final effectiveRadius =
-        isAppleTv ? const BorderRadius.all(Radius.circular(18)) : widget.radius;
-    final reducedMotion = MediaQuery.disableAnimationsOf(context) || isAppleTv;
+        isWin11 ? const BorderRadius.all(Radius.circular(8)) : widget.radius;
+    final reducedMotion = MediaQuery.disableAnimationsOf(context) || isWin11;
     final duration = reducedMotion
         ? Duration.zero
         : Duration(milliseconds: _pressed ? 150 : 300);
@@ -713,13 +756,12 @@ class _ExpressiveActionState extends State<_ExpressiveAction> {
           clipBehavior: Clip.antiAlias,
           decoration: BoxDecoration(
             color: widget.color,
-            borderRadius: isAppleTv
+            borderRadius: isWin11
                 ? effectiveRadius
                 : (_pressed ? BorderRadius.circular(16) : effectiveRadius),
-            border: isAppleTv &&
+            border: isWin11 &&
                     widget.color != Theme.of(context).colorScheme.primary
-                ? Border.all(
-                    color: AppleTvColors.glassBorder(context), width: 0.8)
+                ? Border.all(color: Win11Colors.stroke(context), width: 1)
                 : null,
           ),
           child: Material(
@@ -785,6 +827,474 @@ class _AdaptivePair extends StatelessWidget {
           SizedBox(width: gap),
           Expanded(child: second),
         ],
+      ),
+    );
+  }
+}
+
+/// Authentic Apple System Settings / tvOS Profile layout for Windows desktop.
+/// Zero Material You shapes, pastel bento blocks, or expressive spring blobs.
+class _AppleMySpaceView extends StatelessWidget {
+  const _AppleMySpaceView({
+    required this.stats,
+    required this.onOpen,
+  });
+
+  final WatchStats stats;
+  final ValueChanged<MyDestination> onOpen;
+
+  @override
+  Widget build(BuildContext context) {
+    final textPrimary = AppleTvColors.textPrimary(context);
+    final textSecondary = AppleTvColors.textSecondary(context);
+
+    return SingleChildScrollView(
+      key: const PageStorageKey('apple-my-space'),
+      padding: const EdgeInsets.fromLTRB(32, 16, 32, 48),
+      child: Center(
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 780),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              _AppleProfileHeader(
+                onOpenAbout: () => onOpen(MyDestination.about),
+              ),
+              const SizedBox(height: 18),
+              _AppleStatsStrip(
+                bangumiCount: stats.watchedBangumiCount,
+                episodeCount: stats.watchedEpisodeCount,
+                downloadCount: stats.downloadTaskCount,
+              ),
+              const SizedBox(height: 28),
+              _AppleSettingsSectionHeader(
+                title: '常用',
+                color: textSecondary,
+              ),
+              const SizedBox(height: 8),
+              _AppleGroupedCard(
+                rows: [
+                  _AppleSettingsRow(
+                    icon: Icons.history_rounded,
+                    badgeColor: const Color(0xFF0A84FF),
+                    title: '历史记录',
+                    subtitle: stats.watchedBangumiCount == 0
+                        ? '暂无观看记录'
+                        : '已观看 ${stats.watchedBangumiCount} 部番剧',
+                    onTap: () => onOpen(MyDestination.history),
+                  ),
+                  _AppleSettingsRow(
+                    icon: Icons.download_rounded,
+                    badgeColor: const Color(0xFF30D158),
+                    title: '离线下载',
+                    subtitle: stats.downloadTaskCount == 0
+                        ? '管理本地离线剧集'
+                        : '${stats.downloadTaskCount} 集下载任务',
+                    onTap: () => onOpen(MyDestination.downloads),
+                  ),
+                  _AppleSettingsRow(
+                    icon: Icons.extension_rounded,
+                    badgeColor: const Color(0xFFFF9F0A),
+                    title: '规则管理',
+                    subtitle: '导入与配置番剧解析来源',
+                    onTap: () => onOpen(MyDestination.rules),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 26),
+              _AppleSettingsSectionHeader(
+                title: '偏好',
+                color: textSecondary,
+              ),
+              const SizedBox(height: 8),
+              _AppleGroupedCard(
+                rows: [
+                  _AppleSettingsRow(
+                    icon: Icons.palette_rounded,
+                    badgeColor: const Color(0xFFBF5AF2),
+                    title: '外观设置',
+                    subtitle: '深浅色模式、强调色与字体',
+                    onTap: () => onOpen(MyDestination.theme),
+                  ),
+                  _AppleSettingsRow(
+                    icon: Icons.play_circle_filled_rounded,
+                    badgeColor: const Color(0xFFFF375F),
+                    title: '播放设置',
+                    subtitle: '解码器、渲染与倍速偏好',
+                    onTap: () => onOpen(MyDestination.player),
+                  ),
+                  _AppleSettingsRow(
+                    icon: Icons.subtitles_rounded,
+                    badgeColor: const Color(0xFF64D2FF),
+                    title: '弹幕设置',
+                    subtitle: '来源、屏蔽词与显示样式',
+                    onTap: () => onOpen(MyDestination.danmaku),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 26),
+              _AppleSettingsSectionHeader(
+                title: '数据与应用',
+                color: textSecondary,
+              ),
+              const SizedBox(height: 8),
+              _AppleGroupedCard(
+                rows: [
+                  _AppleSettingsRow(
+                    icon: Icons.cloud_rounded,
+                    badgeColor: const Color(0xFF5E5CE6),
+                    title: '同步备份',
+                    subtitle: 'WebDAV 与 Bangumi 账号同步',
+                    onTap: () => onOpen(MyDestination.sync),
+                  ),
+                  _AppleSettingsRow(
+                    icon: Icons.storage_rounded,
+                    badgeColor: const Color(0xFF8E8E93),
+                    title: '存储管理',
+                    subtitle: '图片缓存、下载目录与日志',
+                    onTap: () => onOpen(MyDestination.storage),
+                  ),
+                  _AppleSettingsRow(
+                    icon: Icons.info_rounded,
+                    badgeColor: const Color(0xFF636366),
+                    title: '关于 Kazumi',
+                    subtitle: '版本信息与开源许可',
+                    onTap: () => onOpen(MyDestination.about),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 20),
+              Center(
+                child: Text(
+                  'Kazumi · Apple TV Style',
+                  style: TextStyle(
+                    fontSize: 12,
+                    color: textPrimary.withValues(alpha: 0.36),
+                    letterSpacing: 0.1,
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _AppleProfileHeader extends StatelessWidget {
+  const _AppleProfileHeader({required this.onOpenAbout});
+
+  final VoidCallback onOpenAbout;
+
+  @override
+  Widget build(BuildContext context) {
+    final textPrimary = AppleTvColors.textPrimary(context);
+    final textSecondary = AppleTvColors.textSecondary(context);
+
+    return DecoratedBox(
+      decoration: ShapeDecoration(
+        color: AppleTvColors.cardBg(context),
+        shape: AppleSquircleBorder.circular(
+          18,
+          side: BorderSide(
+            color: AppleTvColors.glassBorder(context),
+            width: 0.7,
+          ),
+        ),
+      ),
+      child: Material(
+        type: MaterialType.transparency,
+        shape: AppleSquircleBorder.circular(18),
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          onTap: onOpenAbout,
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 18),
+            child: Row(
+              children: [
+                AppleSquircleClip(
+                  radius: 14,
+                  child: Image.asset(
+                    'assets/images/logo/logo_rounded.png',
+                    width: 56,
+                    height: 56,
+                    filterQuality: FilterQuality.medium,
+                  ),
+                ),
+                const SizedBox(width: 16),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        'Kazumi 影院',
+                        style: TextStyle(
+                          fontSize: 20,
+                          fontWeight: FontWeight.w700,
+                          letterSpacing: -0.3,
+                          color: textPrimary,
+                        ),
+                      ),
+                      const SizedBox(height: 3),
+                      Text(
+                        '个人追番空间与播放偏好设置',
+                        style: TextStyle(
+                          fontSize: 13.5,
+                          color: textSecondary,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                Icon(
+                  Icons.chevron_right_rounded,
+                  size: 20,
+                  color: textSecondary.withValues(alpha: 0.7),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _AppleStatsStrip extends StatelessWidget {
+  const _AppleStatsStrip({
+    required this.bangumiCount,
+    required this.episodeCount,
+    required this.downloadCount,
+  });
+
+  final int bangumiCount;
+  final int episodeCount;
+  final int downloadCount;
+
+  @override
+  Widget build(BuildContext context) {
+    final sep = AppleTvColors.separator(context);
+    return DecoratedBox(
+      decoration: ShapeDecoration(
+        color: AppleTvColors.cardBg(context),
+        shape: AppleSquircleBorder.circular(
+          16,
+          side: BorderSide(
+            color: AppleTvColors.glassBorder(context),
+            width: 0.7,
+          ),
+        ),
+      ),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 8),
+        child: IntrinsicHeight(
+          child: Row(
+            children: [
+              Expanded(
+                child: _AppleStatItem(value: '$bangumiCount', label: '看过番剧'),
+              ),
+              VerticalDivider(width: 1, thickness: 0.7, color: sep),
+              Expanded(
+                child: _AppleStatItem(value: '$episodeCount', label: '观看集数'),
+              ),
+              VerticalDivider(width: 1, thickness: 0.7, color: sep),
+              Expanded(
+                child: _AppleStatItem(value: '$downloadCount', label: '下载任务'),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _AppleStatItem extends StatelessWidget {
+  const _AppleStatItem({required this.value, required this.label});
+
+  final String value;
+  final String label;
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      mainAxisAlignment: MainAxisAlignment.center,
+      children: [
+        Text(
+          value,
+          style: TextStyle(
+            fontSize: 26,
+            fontWeight: FontWeight.w700,
+            letterSpacing: -0.5,
+            color: AppleTvColors.textPrimary(context),
+            fontFeatures: const [FontFeature.tabularFigures()],
+          ),
+        ),
+        const SizedBox(height: 2),
+        Text(
+          label,
+          style: TextStyle(
+            fontSize: 12.5,
+            color: AppleTvColors.textSecondary(context),
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+class _AppleSettingsSectionHeader extends StatelessWidget {
+  const _AppleSettingsSectionHeader({
+    required this.title,
+    required this.color,
+  });
+
+  final String title;
+  final Color color;
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.only(left: 16),
+      child: Semantics(
+        header: true,
+        child: Text(
+          title,
+          style: TextStyle(
+            fontSize: 12.5,
+            fontWeight: FontWeight.w600,
+            color: color,
+            letterSpacing: 0.2,
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _AppleGroupedCard extends StatelessWidget {
+  const _AppleGroupedCard({required this.rows});
+
+  final List<_AppleSettingsRow> rows;
+
+  @override
+  Widget build(BuildContext context) {
+    final sep = AppleTvColors.separator(context);
+    return DecoratedBox(
+      decoration: ShapeDecoration(
+        color: AppleTvColors.cardBg(context),
+        shape: AppleSquircleBorder.circular(
+          16,
+          side: BorderSide(
+            color: AppleTvColors.glassBorder(context),
+            width: 0.7,
+          ),
+        ),
+      ),
+      child: AppleSquircleClip(
+        radius: 16,
+        child: Column(
+          children: [
+            for (int i = 0; i < rows.length; i++) ...[
+              if (i > 0)
+                Padding(
+                  padding: const EdgeInsets.only(left: 60),
+                  child: Divider(height: 0.7, thickness: 0.7, color: sep),
+                ),
+              rows[i],
+            ],
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _AppleSettingsRow extends StatefulWidget {
+  const _AppleSettingsRow({
+    required this.icon,
+    required this.badgeColor,
+    required this.title,
+    required this.subtitle,
+    required this.onTap,
+  });
+
+  final IconData icon;
+  final Color badgeColor;
+  final String title;
+  final String subtitle;
+  final VoidCallback onTap;
+
+  @override
+  State<_AppleSettingsRow> createState() => _AppleSettingsRowState();
+}
+
+class _AppleSettingsRowState extends State<_AppleSettingsRow> {
+  bool _hovered = false;
+
+  @override
+  Widget build(BuildContext context) {
+    final textPrimary = AppleTvColors.textPrimary(context);
+    final textSecondary = AppleTvColors.textSecondary(context);
+
+    return MouseRegion(
+      cursor: SystemMouseCursors.click,
+      onEnter: (_) => setState(() => _hovered = true),
+      onExit: (_) => setState(() => _hovered = false),
+      child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTap: widget.onTap,
+        child: AnimatedContainer(
+          duration: const Duration(milliseconds: 120),
+          color: _hovered
+              ? AppleTvColors.subtleHover(context)
+              : Colors.transparent,
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+          child: Row(
+            children: [
+              Container(
+                width: 30,
+                height: 30,
+                decoration: ShapeDecoration(
+                  color: widget.badgeColor,
+                  shape: AppleSquircleBorder.circular(8),
+                ),
+                alignment: Alignment.center,
+                child: Icon(widget.icon, size: 17, color: Colors.white),
+              ),
+              const SizedBox(width: 14),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      widget.title,
+                      style: TextStyle(
+                        fontSize: 14.5,
+                        fontWeight: FontWeight.w500,
+                        color: textPrimary,
+                      ),
+                    ),
+                    const SizedBox(height: 1),
+                    Text(
+                      widget.subtitle,
+                      style: TextStyle(
+                        fontSize: 12.5,
+                        color: textSecondary,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              Icon(
+                Icons.chevron_right_rounded,
+                size: 18,
+                color: textSecondary.withValues(alpha: 0.65),
+              ),
+            ],
+          ),
+        ),
       ),
     );
   }

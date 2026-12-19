@@ -21,17 +21,35 @@ class _TimelineWeekSelector extends StatelessWidget {
     final theme = Theme.of(context);
     final colors = theme.colorScheme;
     final scaler = MediaQuery.textScalerOf(context);
+    final isAppleTv = Platform.isWindows;
+    final isDark = AppleTvColors.isDark(context);
+
     return LayoutBuilder(builder: (context, constraints) {
       final minTabWidth = (scaler.scale(14) * 2 + 16).clamp(48.0, 112.0);
       final scrollable = constraints.maxWidth - 8 < minTabWidth * 7;
+
+      final trackColor = isAppleTv
+          ? AppleTvColors.controlFill(context)
+          : colors.surfaceContainerLow;
+      final thumbColor = isAppleTv
+          ? (isDark ? const Color(0xFF3A3A3C) : Colors.white)
+          : colors.primary;
+      final labelColor = isAppleTv
+          ? (isDark ? Colors.white : Colors.black)
+          : colors.onPrimary;
+
       return DecoratedBox(
-        decoration: BoxDecoration(
-          color: colors.surfaceContainerLow,
-          borderRadius: BorderRadius.circular(999),
-          border: Border.all(
-            color: colors.outlineVariant,
-            width: 0.8,
-          ),
+        decoration: ShapeDecoration(
+          color: trackColor,
+          shape: isAppleTv
+              ? AppleSquircleBorder.circular(
+                  14,
+                  side: BorderSide(
+                    color: AppleTvColors.glassBorder(context),
+                    width: 0.7,
+                  ),
+                )
+              : const StadiumBorder(),
         ),
         child: Padding(
           padding: const EdgeInsets.all(4),
@@ -40,26 +58,38 @@ class _TimelineWeekSelector extends StatelessWidget {
             tabAlignment: scrollable ? TabAlignment.start : TabAlignment.fill,
             dividerHeight: 0,
             indicatorSize: TabBarIndicatorSize.tab,
-            indicator: BoxDecoration(
-              color: theme.brightness == Brightness.dark
-                  ? Colors.white
-                  : const Color(0xFF1D1D1F),
-              borderRadius: BorderRadius.circular(999),
+            indicator: ShapeDecoration(
+              color: thumbColor,
+              shape: isAppleTv
+                  ? AppleSquircleBorder.circular(11)
+                  : RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(999),
+                    ),
+              shadows: isAppleTv
+                  ? [
+                      BoxShadow(
+                        color:
+                            Colors.black.withValues(alpha: isDark ? 0.42 : 0.10),
+                        blurRadius: 10,
+                        offset: const Offset(0, 2),
+                      ),
+                    ]
+                  : null,
             ),
-            indicatorAnimation: TabIndicatorAnimation.elastic,
-            labelColor: theme.brightness == Brightness.dark
-                ? Colors.black
-                : Colors.white,
-            unselectedLabelColor: colors.onSurfaceVariant,
+            indicatorAnimation: isAppleTv
+                ? TabIndicatorAnimation.linear
+                : TabIndicatorAnimation.elastic,
+            labelColor: labelColor,
+            unselectedLabelColor: isAppleTv
+                ? AppleTvColors.textSecondary(context)
+                : colors.onSurfaceVariant,
             labelPadding: const EdgeInsets.symmetric(horizontal: 4),
             labelStyle: theme.textTheme.labelLarge
                 ?.copyWith(fontWeight: FontWeight.w700),
-            overlayColor: WidgetStateProperty.resolveWith((states) =>
-                states.contains(WidgetState.hovered) ||
-                        states.contains(WidgetState.focused)
-                    ? colors.primary.withValues(alpha: .08)
-                    : null),
-            splashBorderRadius: BorderRadius.circular(24),
+            unselectedLabelStyle: theme.textTheme.labelLarge
+                ?.copyWith(fontWeight: FontWeight.w500),
+            overlayColor: const WidgetStatePropertyAll(Colors.transparent),
+            splashFactory: NoSplash.splashFactory,
             tabs: [
               for (var day = 0; day < 7; day++)
                 Tab(
@@ -74,13 +104,34 @@ class _TimelineWeekSelector extends StatelessWidget {
                       child: Column(
                         mainAxisAlignment: MainAxisAlignment.center,
                         children: [
-                          Text(day == todayIndex ? '今天' : '周${_weekdays[day]}'),
-                          const SizedBox(height: 4),
+                          Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              if (day == todayIndex) ...[
+                                Container(
+                                  width: 5,
+                                  height: 5,
+                                  margin: const EdgeInsets.only(right: 5),
+                                  decoration: BoxDecoration(
+                                    color: AppleTvColors.accentDark,
+                                    shape: BoxShape.circle,
+                                  ),
+                                ),
+                              ],
+                              Text(
+                                day == todayIndex ? '今天' : '周${_weekdays[day]}',
+                              ),
+                            ],
+                          ),
+                          const SizedBox(height: 3),
                           Text(
-                            isLoading ? '—' : '${counts[day]}',
+                            isLoading ? '—' : '${counts[day]} 部',
                             style: TextStyle(
-                              fontSize: theme.textTheme.labelSmall?.fontSize,
+                              fontSize: 11,
                               fontWeight: FontWeight.w500,
+                              fontFeatures: const [
+                                FontFeature.tabularFigures(),
+                              ],
                             ),
                           ),
                         ],

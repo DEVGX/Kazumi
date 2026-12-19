@@ -2,6 +2,7 @@ import 'dart:io';
 import 'dart:ui';
 
 import 'package:flutter/material.dart';
+import 'package:kazumi/utils/apple_squircle.dart';
 
 enum PlayerTimeLabelPlacement {
   aboveProgress,
@@ -87,36 +88,44 @@ class PlayerTransportBar extends StatelessWidget {
 
     if (!Platform.isWindows) return content;
 
-    // Apple TV floating frosted-glass capsule control bar.
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(20, 0, 20, 14),
-      child: ClipRRect(
-        borderRadius: BorderRadius.circular(18),
-        child: BackdropFilter(
-          filter: ImageFilter.blur(sigmaX: 14, sigmaY: 14),
-          child: DecoratedBox(
-            decoration: BoxDecoration(
-              color: const Color(0xFF141416).withValues(alpha: 0.62),
-              borderRadius: BorderRadius.circular(18),
-              border: Border.all(
-                color: Colors.white.withValues(alpha: 0.14),
-                width: 0.9,
-              ),
-              boxShadow: [
-                BoxShadow(
-                  color: Colors.black.withValues(alpha: 0.38),
-                  blurRadius: 20,
-                  offset: const Offset(0, 8),
-                ),
-              ],
-            ),
-            child: Padding(
-              padding: const EdgeInsets.fromLTRB(8, 10, 8, 4),
-              child: content,
-            ),
+    // Apple TV floating frosted-glass capsule control bar (cubic Bézier squircle).
+    final highContrast = MediaQuery.highContrastOf(context);
+    final glassBox = DecoratedBox(
+      decoration: ShapeDecoration(
+        color: highContrast
+            ? const Color(0xFF141416)
+            : const Color(0xFF141416).withValues(alpha: 0.64),
+        shape: AppleSquircleBorder.circular(
+          18,
+          side: BorderSide(
+            color: Colors.white.withValues(alpha: highContrast ? 0.36 : 0.14),
+            width: highContrast ? 1.2 : 0.9,
           ),
         ),
+        shadows: [
+          BoxShadow(
+            color: Colors.black.withValues(alpha: 0.42),
+            blurRadius: 22,
+            offset: const Offset(0, 8),
+          ),
+        ],
       ),
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(8, 10, 8, 4),
+        child: content,
+      ),
+    );
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(20, 0, 20, 14),
+      child: highContrast
+          ? glassBox
+          : AppleSquircleClip(
+              radius: 18,
+              child: BackdropFilter(
+                filter: ImageFilter.blur(sigmaX: 16, sigmaY: 16),
+                child: glassBox,
+              ),
+            ),
     );
   }
 }

@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_mobx/flutter_mobx.dart';
@@ -16,6 +17,8 @@ import 'package:kazumi/pages/collect/collect_controller.dart';
 import 'package:kazumi/pages/collect/collect_library_view.dart';
 import 'package:kazumi/pages/collect/collect_sync_dialog.dart';
 import 'package:kazumi/services/storage/storage.dart';
+import 'package:kazumi/utils/apple_squircle.dart';
+import 'package:kazumi/utils/win11_theme.dart';
 
 class CollectPage extends StatefulWidget {
   const CollectPage({
@@ -119,16 +122,60 @@ class _CollectPageState extends State<CollectPage> with KazumiDialogOwner {
         ),
         actions: [
           Padding(
-            padding: const EdgeInsets.only(right: 8),
+            padding: const EdgeInsets.only(right: 16),
             child: Tooltip(
               message: '同步收藏',
-              child: StateActionButton.tonal(
-                text: '同步',
-                onPressed: _syncDialogOpen || _pendingIds.isNotEmpty
-                    ? null
-                    : _sync,
-                icon: Icons.sync_rounded,
-              ),
+              child: Platform.isWindows
+                  ? MouseRegion(
+                      cursor: _syncDialogOpen || _pendingIds.isNotEmpty
+                          ? SystemMouseCursors.basic
+                          : SystemMouseCursors.click,
+                      child: GestureDetector(
+                        onTap: _syncDialogOpen || _pendingIds.isNotEmpty
+                            ? null
+                            : _sync,
+                        child: Container(
+                          height: 34,
+                          padding: const EdgeInsets.symmetric(horizontal: 14),
+                          decoration: ShapeDecoration(
+                            color: AppleTvColors.controlFill(context),
+                            shape: AppleSquircleBorder.circular(
+                              999,
+                              side: BorderSide(
+                                color: AppleTvColors.glassBorder(context),
+                                width: 0.7,
+                              ),
+                            ),
+                          ),
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Icon(
+                                Icons.sync_rounded,
+                                size: 15,
+                                color: AppleTvColors.textPrimary(context),
+                              ),
+                              const SizedBox(width: 6),
+                              Text(
+                                '同步',
+                                style: TextStyle(
+                                  fontSize: 13,
+                                  fontWeight: FontWeight.w600,
+                                  color: AppleTvColors.textPrimary(context),
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                    )
+                  : StateActionButton.tonal(
+                      text: '同步',
+                      onPressed: _syncDialogOpen || _pendingIds.isNotEmpty
+                          ? null
+                          : _sync,
+                      icon: Icons.sync_rounded,
+                    ),
             ),
           ),
         ],

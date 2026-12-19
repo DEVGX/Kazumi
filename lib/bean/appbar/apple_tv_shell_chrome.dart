@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:kazumi/bean/appbar/win11_shell_chrome.dart';
 import 'package:kazumi/bean/card/network_img_layer.dart';
 import 'package:kazumi/modules/bangumi/bangumi_item.dart';
+import 'package:kazumi/utils/apple_squircle.dart';
 import 'package:kazumi/utils/win11_theme.dart';
 import 'package:window_manager/window_manager.dart';
 
@@ -85,8 +86,8 @@ class AppleTvTopBar extends StatelessWidget {
                   child: Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      ClipRRect(
-                        borderRadius: BorderRadius.circular(7),
+                      AppleSquircleClip(
+                        radius: 6,
                         child: Image.asset(
                           'assets/images/logo/logo_rounded.png',
                           width: 22,
@@ -187,44 +188,52 @@ class _FloatingGlassPillNav extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final isDark = AppleTvColors.isDark(context);
-    final fill = isDark
-        ? Colors.white.withValues(alpha: 0.09)
-        : Colors.white.withValues(alpha: 0.72);
-    final border = AppleTvColors.glassBorder(context);
+    final highContrast = MediaQuery.highContrastOf(context);
+    final fill = highContrast
+        ? (isDark ? const Color(0xFF1C1C1E) : Colors.white)
+        : (isDark
+            ? const Color(0xFF1C1C1E).withValues(alpha: 0.68)
+            : Colors.white.withValues(alpha: 0.72));
+    final border = highContrast
+        ? (isDark ? Colors.white.withValues(alpha: 0.36) : Colors.black.withValues(alpha: 0.28))
+        : AppleTvColors.glassBorder(context);
 
+    final pill = DecoratedBox(
+      decoration: BoxDecoration(
+        color: fill,
+        borderRadius: BorderRadius.circular(999),
+        border: Border.all(color: border, width: highContrast ? 1.2 : 0.8),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withValues(alpha: isDark ? 0.38 : 0.08),
+            blurRadius: 20,
+            offset: const Offset(0, 6),
+          ),
+        ],
+      ),
+      child: Padding(
+        padding: const EdgeInsets.all(4),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            for (int i = 0; i < destinations.length; i++)
+              _PillNavItem(
+                destination: destinations[i],
+                selected: i == selectedIndex,
+                compact: compact,
+                onTap: () => onSelect(i),
+              ),
+          ],
+        ),
+      ),
+    );
+
+    if (highContrast) return pill;
     return ClipRRect(
       borderRadius: BorderRadius.circular(999),
       child: BackdropFilter(
-        filter: ImageFilter.blur(sigmaX: 18, sigmaY: 18),
-        child: DecoratedBox(
-          decoration: BoxDecoration(
-            color: fill,
-            borderRadius: BorderRadius.circular(999),
-            border: Border.all(color: border, width: 0.9),
-            boxShadow: [
-              BoxShadow(
-                color: Colors.black.withValues(alpha: isDark ? 0.35 : 0.08),
-                blurRadius: 18,
-                offset: const Offset(0, 6),
-              ),
-            ],
-          ),
-          child: Padding(
-            padding: const EdgeInsets.all(4),
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                for (int i = 0; i < destinations.length; i++)
-                  _PillNavItem(
-                    destination: destinations[i],
-                    selected: i == selectedIndex,
-                    compact: compact,
-                    onTap: () => onSelect(i),
-                  ),
-              ],
-            ),
-          ),
-        ),
+        filter: ImageFilter.blur(sigmaX: 22, sigmaY: 22),
+        child: pill,
       ),
     );
   }
@@ -454,37 +463,44 @@ class _AppleTvSpotlightBannerState extends State<AppleTvSpotlightBanner> {
     final tags = item.tags.take(3).map((t) => t.name).toList();
     final screenWidth = MediaQuery.sizeOf(context).width;
     final showPoster = screenWidth >= 760;
-    final bannerHeight = screenWidth >= 1100 ? 350.0 : 300.0;
+    final bannerHeight = screenWidth >= 1180 ? 410.0 : 340.0;
+    final disableMotion = MediaQuery.disableAnimationsOf(context);
 
     return MouseRegion(
       onEnter: (_) => setState(() => _hovered = true),
       onExit: (_) => setState(() => _hovered = false),
       child: Padding(
-        padding: const EdgeInsets.fromLTRB(28, 6, 28, 22),
-        child: Container(
-          height: bannerHeight,
-          clipBehavior: Clip.antiAlias,
-          decoration: BoxDecoration(
+        padding: const EdgeInsets.fromLTRB(32, 8, 32, 28),
+        child: DecoratedBox(
+          decoration: ShapeDecoration(
             color: const Color(0xFF141416),
-            borderRadius: BorderRadius.circular(22),
-            border: Border.all(
-              color: Colors.white.withValues(alpha: 0.12),
-              width: 0.9,
+            shape: AppleSquircleBorder.circular(
+              24,
+              side: BorderSide(
+                color: Colors.white.withValues(alpha: 0.14),
+                width: 0.9,
+              ),
             ),
-            boxShadow: [
+            shadows: [
               BoxShadow(
-                color: Colors.black.withValues(alpha: 0.42),
-                blurRadius: 30,
-                offset: const Offset(0, 14),
+                color: Colors.black.withValues(alpha: 0.48),
+                blurRadius: 36,
+                offset: const Offset(0, 18),
               ),
             ],
           ),
-          child: Stack(
-            fit: StackFit.expand,
-            children: [
-              // Smoothly cross-faded blurred ambient backdrop.
-              AnimatedSwitcher(
-                duration: const Duration(milliseconds: 520),
+          child: AppleSquircleClip(
+            radius: 24,
+            child: SizedBox(
+              height: bannerHeight,
+              child: Stack(
+                fit: StackFit.expand,
+                children: [
+                  // Smoothly cross-faded blurred ambient backdrop.
+                  AnimatedSwitcher(
+                    duration: disableMotion
+                        ? Duration.zero
+                        : const Duration(milliseconds: 520),
                 child: SizedBox.expand(
                   key: ValueKey('bg_${item.id}'),
                   child: ImageFiltered(
@@ -675,29 +691,34 @@ class _AppleTvSpotlightBannerState extends State<AppleTvSpotlightBanner> {
                           cursor: SystemMouseCursors.click,
                           child: AnimatedSwitcher(
                             duration: const Duration(milliseconds: 380),
-                            child: Container(
+                            child: DecoratedBox(
                               key: ValueKey('poster_${item.id}'),
-                              decoration: BoxDecoration(
-                                borderRadius: BorderRadius.circular(16),
-                                border: Border.all(
-                                  color: Colors.white.withValues(alpha: 0.24),
-                                  width: 1,
+                              decoration: ShapeDecoration(
+                                shape: AppleSquircleBorder.circular(
+                                  16,
+                                  side: BorderSide(
+                                    color: Colors.white.withValues(alpha: 0.28),
+                                    width: 1,
+                                  ),
                                 ),
-                                boxShadow: [
+                                shadows: [
                                   BoxShadow(
-                                    color: Colors.black.withValues(alpha: 0.55),
-                                    blurRadius: 28,
-                                    offset: const Offset(0, 14),
+                                    color: Colors.black.withValues(alpha: 0.58),
+                                    blurRadius: 32,
+                                    offset: const Offset(0, 16),
                                   ),
                                 ],
                               ),
                               child: AspectRatio(
                                 aspectRatio: 0.67,
-                                child: NetworkImgLayer(
-                                  src: imageUrl,
-                                  width: bannerHeight * 0.67,
-                                  height: bannerHeight,
-                                  borderRadius: BorderRadius.circular(15),
+                                child: AppleSquircleClip(
+                                  radius: 15,
+                                  child: NetworkImgLayer(
+                                    src: imageUrl,
+                                    width: bannerHeight * 0.67,
+                                    height: bannerHeight,
+                                    borderRadius: BorderRadius.zero,
+                                  ),
                                 ),
                               ),
                             ),
@@ -772,6 +793,8 @@ class _AppleTvSpotlightBannerState extends State<AppleTvSpotlightBanner> {
                 ),
               ],
             ],
+              ),
+            ),
           ),
         ),
       ),

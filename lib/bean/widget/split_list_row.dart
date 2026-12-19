@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 
 import 'package:kazumi/bean/widget/expressive_motion.dart';
 import 'package:kazumi/bean/widget/tonal_card.dart';
+import 'package:kazumi/utils/apple_squircle.dart';
 import 'package:kazumi/utils/win11_theme.dart';
 
 // Compose Material 3 segmented list item tokens.
@@ -122,7 +123,7 @@ class _SplitListRowState extends State<SplitListRow> {
         color: widget.selected
             ? colors.secondaryContainer
             : (widget.color ?? AppleTvColors.cardBg(context)),
-        shape: RoundedRectangleBorder(
+        shape: AppleSquircleBorder(
           borderRadius: radius,
           side: BorderSide(color: stroke, width: 0.8),
         ),

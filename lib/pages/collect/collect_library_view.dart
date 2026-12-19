@@ -1,3 +1,4 @@
+import 'dart:io';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -11,6 +12,8 @@ import 'package:kazumi/modules/collect/collect_layout.dart';
 import 'package:kazumi/modules/collect/collect_module.dart';
 import 'package:kazumi/modules/collect/collect_type.dart';
 import 'package:kazumi/pages/collect/collect_library_query.dart';
+import 'package:kazumi/utils/apple_squircle.dart';
+import 'package:kazumi/utils/win11_theme.dart';
 
 part 'collect_library_card.dart';
 part 'collect_library_controls.dart';
@@ -311,7 +314,9 @@ class _CollectLibraryViewState extends State<CollectLibraryView>
         ),
       );
 
-  Widget _searchBar() => Semantics(
+  Widget _searchBar() {
+    if (!Platform.isWindows) {
+      return Semantics(
         label: '搜索收藏',
         child: SearchBar(
           controller: _searchController,
@@ -338,6 +343,74 @@ class _CollectLibraryViewState extends State<CollectLibraryView>
           onSubmitted: (_) => _libraryFocus.requestFocus(),
         ),
       );
+    }
+
+    return Semantics(
+      label: '搜索收藏',
+      child: SizedBox(
+        height: 36,
+        child: TextField(
+          controller: _searchController,
+          focusNode: _searchFocus,
+          onChanged: _search,
+          onSubmitted: (_) => _libraryFocus.requestFocus(),
+          style: TextStyle(
+            fontSize: 13.5,
+            color: AppleTvColors.textPrimary(context),
+          ),
+          decoration: InputDecoration(
+            hintText: '搜索追番库...',
+            hintStyle: TextStyle(
+              fontSize: 13.5,
+              color: AppleTvColors.textSecondary(context),
+            ),
+            prefixIcon: Icon(
+              Icons.search_rounded,
+              size: 17,
+              color: AppleTvColors.textSecondary(context),
+            ),
+            suffixIcon: _query.isNotEmpty
+                ? IconButton(
+                    tooltip: '清除搜索',
+                    iconSize: 16,
+                    padding: EdgeInsets.zero,
+                    onPressed: () {
+                      _searchController.clear();
+                      _search('');
+                    },
+                    icon: const Icon(Icons.cancel_rounded),
+                  )
+                : null,
+            filled: true,
+            fillColor: AppleTvColors.controlFill(context),
+            contentPadding:
+                const EdgeInsets.symmetric(horizontal: 10, vertical: 0),
+            border: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(10),
+              borderSide: BorderSide(
+                color: AppleTvColors.glassBorder(context),
+                width: 0.7,
+              ),
+            ),
+            enabledBorder: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(10),
+              borderSide: BorderSide(
+                color: AppleTvColors.glassBorder(context),
+                width: 0.7,
+              ),
+            ),
+            focusedBorder: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(10),
+              borderSide: BorderSide(
+                color: AppleTvColors.accentFill(context),
+                width: 1.4,
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
 
   Widget _results(
     CollectLibraryQuery query,

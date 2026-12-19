@@ -3,13 +3,21 @@ import 'package:flutter/material.dart';
 import 'package:flutter_modular/flutter_modular.dart';
 import 'package:kazumi/bean/card/network_img_layer.dart';
 import 'package:kazumi/modules/bangumi/bangumi_item.dart';
+import 'package:kazumi/utils/apple_squircle.dart';
 import 'package:kazumi/utils/win11_theme.dart';
 
 // 视频卡片 - 垂直布局
 class BangumiCardV extends StatefulWidget {
-  const BangumiCardV({super.key, required this.bangumiItem});
+  const BangumiCardV({
+    super.key,
+    required this.bangumiItem,
+    this.rankLabel,
+    this.alwaysShowRating = false,
+  });
 
   final BangumiItem bangumiItem;
+  final String? rankLabel;
+  final bool alwaysShowRating;
 
   @override
   State<BangumiCardV> createState() => _BangumiCardVState();
@@ -56,11 +64,16 @@ class _BangumiCardVState extends State<BangumiCardV> {
     }
 
     final isDark = AppleTvColors.isDark(context);
+    final disableMotion = MediaQuery.disableAnimationsOf(context);
+    final animDur =
+        disableMotion ? Duration.zero : const Duration(milliseconds: 210);
     final rating = widget.bangumiItem.ratingScore;
     final titleColor = _hovered
         ? AppleTvColors.textPrimary(context)
         : AppleTvColors.textPrimary(context)
-            .withValues(alpha: isDark ? 0.86 : 0.90);
+            .withValues(alpha: isDark ? 0.88 : 0.92);
+    final showRatingBadge =
+        rating > 0 && (widget.alwaysShowRating || _hovered);
 
     return MouseRegion(
       cursor: SystemMouseCursors.click,
@@ -75,25 +88,27 @@ class _BangumiCardVState extends State<BangumiCardV> {
             AspectRatio(
               aspectRatio: 0.65,
               child: AnimatedScale(
-                scale: _hovered ? 1.045 : 1.0,
-                duration: const Duration(milliseconds: 210),
+                scale: _hovered && !disableMotion ? 1.045 : 1.0,
+                duration: animDur,
                 curve: Curves.easeOutCubic,
                 child: AnimatedContainer(
-                  duration: const Duration(milliseconds: 210),
+                  duration: animDur,
                   curve: Curves.easeOutCubic,
-                  decoration: BoxDecoration(
-                    borderRadius: BorderRadius.circular(14),
-                    border: Border.all(
-                      color: _hovered
-                          ? AppleTvColors.specularHighlight(context)
-                          : AppleTvColors.glassBorder(context),
-                      width: _hovered ? 1.4 : 0.7,
+                  decoration: ShapeDecoration(
+                    shape: AppleSquircleBorder.circular(
+                      14,
+                      side: BorderSide(
+                        color: _hovered
+                            ? AppleTvColors.specularHighlight(context)
+                            : AppleTvColors.glassBorder(context),
+                        width: _hovered ? 1.4 : 0.7,
+                      ),
                     ),
-                    boxShadow: [
+                    shadows: [
                       BoxShadow(
                         color: Colors.black.withValues(
                           alpha: _hovered
-                              ? (isDark ? 0.62 : 0.24)
+                              ? (isDark ? 0.64 : 0.24)
                               : (isDark ? 0.30 : 0.08),
                         ),
                         blurRadius: _hovered ? 24 : 10,
@@ -101,8 +116,8 @@ class _BangumiCardVState extends State<BangumiCardV> {
                       ),
                     ],
                   ),
-                  child: ClipRRect(
-                    borderRadius: BorderRadius.circular(13),
+                  child: AppleSquircleClip(
+                    radius: 13.5,
                     child: Stack(
                       fit: StackFit.expand,
                       children: [
@@ -120,20 +135,50 @@ class _BangumiCardVState extends State<BangumiCardV> {
                             ),
                           ),
                         ),
+                        if (widget.rankLabel != null)
+                          Positioned(
+                            top: 8,
+                            left: 8,
+                            child: Container(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 8,
+                                vertical: 3,
+                              ),
+                              decoration: BoxDecoration(
+                                color: Colors.black.withValues(alpha: 0.72),
+                                borderRadius: BorderRadius.circular(999),
+                                border: Border.all(
+                                  color: Colors.white.withValues(alpha: 0.22),
+                                  width: 0.7,
+                                ),
+                              ),
+                              child: Text(
+                                widget.rankLabel!,
+                                style: const TextStyle(
+                                  color: Colors.white,
+                                  fontSize: 11,
+                                  fontWeight: FontWeight.w800,
+                                  fontFeatures: [FontFeature.tabularFigures()],
+                                ),
+                              ),
+                            ),
+                          ),
                         if (rating > 0)
                           Positioned(
                             top: 8,
                             right: 8,
                             child: AnimatedOpacity(
-                              duration: const Duration(milliseconds: 160),
-                              opacity: _hovered ? 1.0 : 0.0,
+                              duration: disableMotion
+                                  ? Duration.zero
+                                  : const Duration(milliseconds: 160),
+                              opacity: showRatingBadge ? 1.0 : 0.0,
                               child: Container(
                                 padding: const EdgeInsets.symmetric(
                                   horizontal: 7,
                                   vertical: 3,
                                 ),
                                 decoration: BoxDecoration(
-                                  color: Colors.black.withValues(alpha: 0.68),
+                                  color: Colors.black.withValues(alpha: 0.72),
                                   borderRadius: BorderRadius.circular(999),
                                   border: Border.all(
                                     color:
@@ -156,6 +201,9 @@ class _BangumiCardVState extends State<BangumiCardV> {
                                         color: Colors.white,
                                         fontSize: 10.5,
                                         fontWeight: FontWeight.w700,
+                                        fontFeatures: [
+                                          FontFeature.tabularFigures(),
+                                        ],
                                       ),
                                     ),
                                   ],
@@ -173,17 +221,43 @@ class _BangumiCardVState extends State<BangumiCardV> {
             Expanded(
               child: Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 2),
-                child: Text(
-                  widget.bangumiItem.nameCn,
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
-                  style: TextStyle(
-                    fontSize: 13.5,
-                    height: 1.28,
-                    fontWeight: _hovered ? FontWeight.w700 : FontWeight.w500,
-                    color: titleColor,
-                    letterSpacing: -0.1,
-                  ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      widget.bangumiItem.nameCn.isNotEmpty
+                          ? widget.bangumiItem.nameCn
+                          : widget.bangumiItem.name,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        fontSize: 13.5,
+                        height: 1.25,
+                        fontWeight: _hovered ? FontWeight.w700 : FontWeight.w600,
+                        color: titleColor,
+                        letterSpacing: -0.1,
+                      ),
+                    ),
+                    if (widget.bangumiItem.tags.isNotEmpty ||
+                        widget.bangumiItem.airDate.isNotEmpty)
+                      Padding(
+                        padding: const EdgeInsets.only(top: 2),
+                        child: Text(
+                          widget.bangumiItem.tags.isNotEmpty
+                              ? widget.bangumiItem.tags
+                                  .take(2)
+                                  .map((t) => t.name)
+                                  .join(' · ')
+                              : widget.bangumiItem.airDate,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(
+                            fontSize: 11.5,
+                            color: AppleTvColors.textSecondary(context),
+                          ),
+                        ),
+                      ),
+                  ],
                 ),
               ),
             ),

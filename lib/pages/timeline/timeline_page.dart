@@ -1,3 +1,4 @@
+import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter_mobx/flutter_mobx.dart';
 import 'package:flutter_modular/flutter_modular.dart';
@@ -16,6 +17,8 @@ import 'package:kazumi/modules/bangumi/bangumi_item.dart';
 import 'package:kazumi/pages/timeline/timeline_controller.dart';
 import 'package:kazumi/services/storage/storage.dart';
 import 'package:kazumi/utils/anime_season.dart';
+import 'package:kazumi/utils/apple_squircle.dart';
+import 'package:kazumi/utils/win11_theme.dart';
 
 part 'timeline_options.dart';
 part 'timeline_week_selector.dart';
@@ -312,9 +315,9 @@ class _TimelinePageState extends State<TimelinePage> {
         message: '切换放送季度',
         child: InkWell(
           onTap: loading ? null : () => _showSeasonBottomSheet(context),
-          borderRadius: BorderRadius.circular(20),
+          customBorder: AppleSquircleBorder.circular(12),
           child: Padding(
-            padding: const EdgeInsets.symmetric(vertical: 8),
+            padding: const EdgeInsets.symmetric(vertical: 6, horizontal: 2),
             child: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
@@ -324,11 +327,18 @@ class _TimelinePageState extends State<TimelinePage> {
                       overflow: inAppBar ? TextOverflow.ellipsis : null,
                       style: style?.copyWith(
                           color: colors.onSurface,
-                          fontWeight: FontWeight.w700)),
+                          letterSpacing: -0.5,
+                          fontWeight: FontWeight.w800)),
                 ),
-                SizedBox(width: inAppBar ? 4 : 12),
-                if (inAppBar)
-                  const Icon(Icons.expand_more_rounded, size: 20)
+                SizedBox(width: inAppBar ? 4 : 10),
+                if (inAppBar || Platform.isWindows)
+                  Icon(
+                    Icons.keyboard_arrow_down_rounded,
+                    size: inAppBar ? 20 : 26,
+                    color: Platform.isWindows
+                        ? AppleTvColors.textSecondary(context)
+                        : colors.onSurface,
+                  )
                 else
                   CircleAvatar(
                     radius: 18,
@@ -407,8 +417,8 @@ class _TimelinePageState extends State<TimelinePage> {
             sliver: SliverGrid(
               gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
                 crossAxisCount: columns,
-                mainAxisSpacing: 12,
-                crossAxisSpacing: 12,
+                mainAxisSpacing: Platform.isWindows ? 16 : 12,
+                crossAxisSpacing: Platform.isWindows ? 16 : 12,
                 mainAxisExtent: cardHeight,
               ),
               delegate: SliverChildBuilderDelegate(

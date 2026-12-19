@@ -28,9 +28,28 @@ class _TimelineOptionsButton extends StatelessWidget {
     final scaler = MediaQuery.textScalerOf(context);
     final compact =
         availableWidth < scaler.scale(16) * 22 || scaler.scale(14) > 28;
-    final style = StateActionButton.styleOf(context).copyWith(
-      minimumSize: const WidgetStatePropertyAll(Size(48, 48)),
-    );
+    final style = Platform.isWindows
+        ? ButtonStyle(
+            elevation: const WidgetStatePropertyAll(0),
+            backgroundColor: WidgetStateProperty.resolveWith((states) {
+              if (states.contains(WidgetState.hovered)) {
+                return AppleTvColors.subtleHover(context);
+              }
+              return AppleTvColors.controlFill(context);
+            }),
+            foregroundColor:
+                WidgetStatePropertyAll(AppleTvColors.textPrimary(context)),
+            minimumSize: const WidgetStatePropertyAll(Size(40, 38)),
+            padding: const WidgetStatePropertyAll(
+                EdgeInsets.symmetric(horizontal: 14, vertical: 8)),
+            shape: const WidgetStatePropertyAll(StadiumBorder()),
+            side: WidgetStatePropertyAll(
+              BorderSide(color: AppleTvColors.glassBorder(context), width: 0.7),
+            ),
+          )
+        : StateActionButton.styleOf(context).copyWith(
+            minimumSize: const WidgetStatePropertyAll(Size(48, 48)),
+          );
     final summary = '${sort.label}，'
         '${filterCount > 0 ? '已启用 $filterCount 项筛选' : '未启用筛选'}';
     final icon = Badge(

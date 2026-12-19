@@ -104,7 +104,7 @@ class _CollectPosterMetrics {
       });
 }
 
-class _CollectPosterCard extends StatelessWidget {
+class _CollectPosterCard extends StatefulWidget {
   const _CollectPosterCard({
     super.key,
     required this.entry,
@@ -121,7 +121,19 @@ class _CollectPosterCard extends StatelessWidget {
   final ValueChanged<CollectType>? onChangeType;
 
   @override
+  State<_CollectPosterCard> createState() => _CollectPosterCardState();
+}
+
+class _CollectPosterCardState extends State<_CollectPosterCard> {
+  bool _hovered = false;
+
+  @override
   Widget build(BuildContext context) {
+    final entry = widget.entry;
+    final metrics = widget.metrics;
+    final layout = widget.layout;
+    final onOpen = widget.onOpen;
+    final onChangeType = widget.onChangeType;
     final theme = Theme.of(context);
     final colors = theme.colorScheme;
     final item = entry.bangumiItem;
@@ -129,6 +141,9 @@ class _CollectPosterCard extends StatelessWidget {
     final year = DateTime.tryParse(item.airDate)?.year;
     final type = CollectType.fromValue(entry.type);
     final compact = layout.compact;
+    final isAppleTv = Platform.isWindows;
+    final isDark = AppleTvColors.isDark(context);
+
     final titleBlock = ExcludeSemantics(
       child: SizedBox(
         height: (metrics.scaler.scale(compact ? 13 : 14) * 2.7).ceilToDouble(),
@@ -137,9 +152,12 @@ class _CollectPosterCard extends StatelessWidget {
           maxLines: 2,
           overflow: TextOverflow.ellipsis,
           style: theme.textTheme.bodyMedium?.copyWith(
-            fontSize: compact ? 13 : 14,
-            height: 1.35,
-            fontWeight: FontWeight.w600,
+            fontSize: compact ? 13 : 13.5,
+            height: 1.32,
+            fontWeight: isAppleTv && _hovered ? FontWeight.w700 : FontWeight.w600,
+            color: isAppleTv
+                ? AppleTvColors.textPrimary(context)
+                : colors.onSurface,
           ),
         ),
       ),
@@ -152,7 +170,9 @@ class _CollectPosterCard extends StatelessWidget {
       textDirection: metrics.direction,
       locale: metrics.locale,
       style: (status ? metrics.statusStyle : metrics.style).copyWith(
-        color: colors.onSurfaceVariant,
+        color: isAppleTv
+            ? AppleTvColors.textSecondary(context)
+            : colors.onSurfaceVariant,
       ),
     );
     final details = ExcludeSemantics(
@@ -171,6 +191,104 @@ class _CollectPosterCard extends StatelessWidget {
           : detailLine([layout.rating, layout.status].nonNulls.join(' · ')),
     );
     final menu = _CollectEntryMenu(entry: entry, onChanged: onChangeType);
+
+    if (isAppleTv) {
+      final disableMotion = MediaQuery.disableAnimationsOf(context);
+      final dur =
+          disableMotion ? Duration.zero : const Duration(milliseconds: 200);
+      return MouseRegion(
+        cursor: SystemMouseCursors.click,
+        onEnter: (_) => setState(() => _hovered = true),
+        onExit: (_) => setState(() => _hovered = false),
+        child: Semantics(
+          button: true,
+          label: [
+            title,
+            type.label,
+            if (year != null) '$year 年',
+            if (layout.rating != null) layout.rating,
+          ].join('，'),
+          child: GestureDetector(
+            behavior: HitTestBehavior.opaque,
+            onTap: onOpen,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                ExcludeSemantics(
+                  child: AspectRatio(
+                    aspectRatio: 0.65,
+                    child: AnimatedScale(
+                      scale: _hovered && !disableMotion ? 1.04 : 1.0,
+                      duration: dur,
+                      curve: Curves.easeOutCubic,
+                      child: AnimatedContainer(
+                        duration: dur,
+                        curve: Curves.easeOutCubic,
+                        decoration: ShapeDecoration(
+                          shape: AppleSquircleBorder.circular(
+                            14,
+                            side: BorderSide(
+                              color: _hovered
+                                  ? AppleTvColors.specularHighlight(context)
+                                  : AppleTvColors.glassBorder(context),
+                              width: _hovered ? 1.3 : 0.7,
+                            ),
+                          ),
+                          shadows: [
+                            BoxShadow(
+                              color: Colors.black.withValues(
+                                alpha: _hovered
+                                    ? (isDark ? 0.60 : 0.22)
+                                    : (isDark ? 0.28 : 0.08),
+                              ),
+                              blurRadius: _hovered ? 22 : 10,
+                              offset: Offset(0, _hovered ? 10 : 4),
+                            ),
+                          ],
+                        ),
+                        child: AppleSquircleClip(
+                          radius: 13.5,
+                          child: _CollectCover(
+                            item: item,
+                            borderRadius: BorderRadius.zero,
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+                Expanded(
+                  child: Padding(
+                    padding: const EdgeInsets.only(top: 9),
+                    child: Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Expanded(
+                          child: Column(
+                            mainAxisSize: MainAxisSize.min,
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              titleBlock,
+                              if (layout.rating != null ||
+                                  layout.status != null) ...[
+                                const SizedBox(height: 2),
+                                details,
+                              ],
+                            ],
+                          ),
+                        ),
+                        menu,
+                      ],
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      );
+    }
+
     final footer = compact
         ? Padding(
             padding: const EdgeInsets.only(top: 8, bottom: 4),
@@ -313,10 +431,18 @@ class _CollectListTile extends StatelessWidget {
                     child: SizedBox(
                       width: 80,
                       height: 120,
-                      child: _CollectCover(
-                        item: item,
-                        borderRadius: BorderRadius.circular(8),
-                      ),
+                      child: Platform.isWindows
+                          ? AppleSquircleClip(
+                              radius: 10,
+                              child: _CollectCover(
+                                item: item,
+                                borderRadius: BorderRadius.zero,
+                              ),
+                            )
+                          : _CollectCover(
+                              item: item,
+                              borderRadius: BorderRadius.circular(8),
+                            ),
                     ),
                   ),
                 ),
@@ -444,6 +570,57 @@ class _CollectEntryMenu extends StatelessWidget {
         ),
       ],
       builder: (context, toggle) {
+        if (Platform.isWindows) {
+          return showStatusLabel
+              ? Tooltip(
+                  message: '调整《$title》的观看状态',
+                  child: MouseRegion(
+                    cursor: SystemMouseCursors.click,
+                    child: GestureDetector(
+                      onTap: toggle,
+                      child: Container(
+                        height: 32,
+                        padding: const EdgeInsets.symmetric(horizontal: 12),
+                        decoration: ShapeDecoration(
+                          color: AppleTvColors.controlFill(context),
+                          shape: const StadiumBorder(),
+                          shadows: const [],
+                        ),
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Text(
+                              type.label,
+                              style: TextStyle(
+                                fontSize: 12.5,
+                                fontWeight: FontWeight.w600,
+                                color: AppleTvColors.textPrimary(context),
+                              ),
+                            ),
+                            const SizedBox(width: 4),
+                            Icon(
+                              Icons.keyboard_arrow_down_rounded,
+                              size: 16,
+                              color: AppleTvColors.textSecondary(context),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ),
+                )
+              : IconButton(
+                  tooltip: '管理《$title》 · ${type.label}',
+                  onPressed: toggle,
+                  style: IconButton.styleFrom(
+                    foregroundColor: AppleTvColors.textSecondary(context),
+                    minimumSize: const Size(32, 32),
+                    padding: EdgeInsets.zero,
+                    visualDensity: VisualDensity.compact,
+                  ),
+                  icon: const Icon(Icons.more_horiz_rounded, size: 18),
+                );
+        }
         return showStatusLabel
             ? Tooltip(
                 message: '调整《$title》的观看状态',
