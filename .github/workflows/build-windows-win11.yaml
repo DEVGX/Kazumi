@@ -78,11 +78,48 @@ jobs:
         shell: pwsh
         run: Compress-Archive -Path build/windows/x64/runner/Release/* -DestinationPath "${{ steps.ver.outputs.zip_name }}" -Force
 
+      - name: Generate static update manifest (latest.json)
+        shell: pwsh
+        run: |
+          $version = "${{ steps.ver.outputs.version }}"
+          $zipName = "${{ steps.ver.outputs.zip_name }}"
+          $fileInfo = Get-Item $zipName
+          $sha256 = (Get-FileHash -Path $zipName -Algorithm SHA256).Hash.ToLower()
+          $bt = [char]96
+          $body = @(
+            "### Kazumi Windows x64 · Apple TV 风格自用版 ($version)"
+            ""
+            "- 支持应用内一键原地更新并自动重启（更新源：${bt}DEVGX/Kazumi${bt}）"
+            "- 下载资源：${bt}$zipName${bt}"
+            "- 分支：${bt}apple-tv-theme${bt}"
+          ) -join "`n"
+          $manifest = [ordered]@{
+            tag_name     = $version
+            name         = "Kazumi Apple TV $version"
+            body         = $body
+            html_url     = "https://github.com/DEVGX/Kazumi/releases/tag/$version"
+            published_at = (Get-Date).ToUniversalTime().ToString("yyyy-MM-ddTHH:mm:ssZ")
+            assets       = @(
+              [ordered]@{
+                name                 = $zipName
+                size                 = $fileInfo.Length
+                browser_download_url = "https://github.com/DEVGX/Kazumi/releases/download/$version/$zipName"
+                digest               = "sha256:$sha256"
+              }
+            )
+          }
+          $json = $manifest | ConvertTo-Json -Depth 5
+          [System.IO.File]::WriteAllText((Join-Path $PWD "latest.json"), $json, (New-Object System.Text.UTF8Encoding($false)))
+          Write-Host "Generated latest.json:"
+          Write-Host $json
+
       - name: Upload Windows x64 artifact
         uses: actions/upload-artifact@v4
         with:
           name: Kazumi_apple_tv_x64
-          path: ${{ steps.ver.outputs.zip_name }}
+          path: |
+            ${{ steps.ver.outputs.zip_name }}
+            latest.json
           retention-days: 30
 
       - name: Publish GitHub Release for in-app update
@@ -98,4 +135,6 @@ jobs:
             - 支持应用内一键原地更新并自动重启（更新源：`DEVGX/Kazumi`）
             - 下载资源：`${{ steps.ver.outputs.zip_name }}`
             - 分支：`apple-tv-theme`
-          files: ${{ steps.ver.outputs.zip_name }}
+          files: |
+            ${{ steps.ver.outputs.zip_name }}
+            latest.json

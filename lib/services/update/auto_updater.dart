@@ -6,6 +6,7 @@ import 'package:kazumi/bean/dialog/dialog_helper.dart';
 import 'package:kazumi/bean/dialog/update_available_dialog.dart';
 import 'package:kazumi/request/clients/download_http_client.dart';
 import 'package:kazumi/request/config/api_endpoints.dart';
+import 'package:kazumi/request/core/network_exception.dart';
 import 'package:kazumi/services/logging/logger.dart';
 import 'package:kazumi/services/platform/app_exit.dart';
 import 'package:kazumi/services/platform/windows_package_identity.dart';
@@ -169,15 +170,37 @@ class AutoUpdater {
   }
 
   Future<Map<String, dynamic>> _latestRelease() async {
-    final endpoint = Platform.isWindows
-        ? ApiEndpoints.latestApp
-        : ApiEndpoints.latestAppMirror;
-    final raw = await _downloadClient.getPlain(endpoint);
-    final data = json.decode(raw);
-    if (data is! Map) {
-      throw Exception('Invalid update response');
+    final endpoints = Platform.isWindows
+        ? const [
+            ApiEndpoints.latestManifest,
+            ApiEndpoints.latestManifestMirror,
+            ApiEndpoints.latestApp,
+          ]
+        : const [ApiEndpoints.latestAppMirror];
+
+    Object? lastError;
+    for (final endpoint in endpoints) {
+      try {
+        final raw = await _downloadClient.getPlain(
+          endpoint,
+          headers: const {'accept': 'application/json, */*'},
+        );
+        final data = json.decode(raw);
+        if (data is! Map) {
+          throw Exception('Invalid update response from $endpoint');
+        }
+        return Map<String, dynamic>.from(data);
+      } catch (e) {
+        lastError = e;
+        if (endpoints.length > 1) {
+          KazumiLogger().w(
+            'Update: fetch failed from $endpoint, trying fallback',
+            error: e,
+          );
+        }
+      }
     }
-    return Map<String, dynamic>.from(data);
+    throw lastError ?? Exception('检查更新失败');
   }
 
   Future<void> autoCheckForUpdates() async {
@@ -203,7 +226,10 @@ class AutoUpdater {
         KazumiDialog.showToast(message: '当前已经是最新版本！');
       }
     } catch (e) {
-      KazumiDialog.showToast(message: '检查更新失败');
+      final message = e is NetworkException && e.statusCode == 403
+          ? '检查更新失败：请求受限 (403)'
+          : '检查更新失败';
+      KazumiDialog.showToast(message: message);
     }
   }
 
@@ -233,7 +259,9 @@ class AutoUpdater {
       if (!selectedType.downloadsInApp) {
         String releaseUrl = updateInfo.releaseNotes;
         if (releaseUrl.isEmpty) {
-          releaseUrl = ApiEndpoints.latestApp;
+          releaseUrl = Platform.isWindows
+              ? '${ApiEndpoints.appleTvRepoUrl}/releases'
+              : ApiEndpoints.latestApp;
         }
         launchUrl(Uri.parse(releaseUrl), mode: LaunchMode.externalApplication);
         return;

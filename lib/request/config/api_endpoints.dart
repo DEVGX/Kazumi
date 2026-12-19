@@ -29,6 +29,10 @@ class ApiEndpoints {
 
   /// 在线升级（Windows Apple TV 自用分支指向个人 Fork Release）
   static const String appleTvRepoUrl = 'https://github.com/DEVGX/Kazumi';
+  static const String latestManifest =
+      'https://github.com/DEVGX/Kazumi/releases/latest/download/latest.json';
+  static const String latestManifestMirror =
+      '${ghProxyMirror}https://github.com/DEVGX/Kazumi/releases/latest/download/latest.json';
   static const String latestApp =
       'https://api.github.com/repos/DEVGX/Kazumi/releases/latest';
   static const String latestUpstreamApp =
