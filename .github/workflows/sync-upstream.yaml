@@ -1,0 +1,58 @@
+name: "Sync Upstream Predidit/Kazumi"
+
+on:
+  workflow_dispatch:
+  schedule:
+    # Check upstream every Monday at 04:00 UTC (12:00 CST)
+    - cron: "0 4 * * 1"
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  sync-upstream:
+    name: "Check & open upstream sync PR"
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          ref: main
+
+      - name: Configure git
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+      - name: Sync fork main from Predidit/Kazumi
+        run: |
+          git remote add upstream https://github.com/Predidit/Kazumi.git || true
+          git fetch upstream main
+          git merge --ff-only upstream/main || echo "Fast-forward skipped (fork main diverged)"
+          git push origin main
+
+      - name: Check if apple-tv-theme needs upstream changes
+        id: check
+        run: |
+          git fetch origin apple-tv-theme
+          BEHIND=$(git rev-list --count origin/apple-tv-theme..origin/main)
+          echo "behind=$BEHIND" >> "$GITHUB_OUTPUT"
+          echo "apple-tv-theme is $BEHIND commits behind main."
+
+      - name: Open sync Pull Request into apple-tv-theme
+        if: steps.check.outputs.behind != '0'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          EXISTING=$(gh pr list --base apple-tv-theme --head main --state open --json number --jq '.[0].number // empty')
+          if [ -n "$EXISTING" ]; then
+            echo "Sync PR #$EXISTING already open."
+          else
+            gh pr create \
+              --base apple-tv-theme \
+              --head main \
+              --title "chore: sync upstream Predidit/Kazumi into apple-tv-theme" \
+              --body "检测到上游 \`Predidit/Kazumi\` 有新提交（共 ${{ steps.check.outputs.behind }} 个）。合并此 PR 后将自动编译并发布新的 Apple TV 分支 Release，客户端内可一键更新。"
+          fi

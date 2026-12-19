@@ -4,16 +4,29 @@ import 'package:dio/dio.dart';
 import 'package:kazumi/request/clients/download_http_client.dart';
 import 'package:kazumi/request/core/network_exception.dart';
 import 'package:kazumi/services/logging/logger.dart';
+import 'dart:io';
+import 'package:kazumi/request/config/api_endpoints.dart';
 import 'package:kazumi/services/update/update_download_source.dart';
 import 'package:kazumi/utils/crypto.dart';
 
 String getUpdateDownloadUrlFromAsset(
     Map<String, dynamic>? asset, UpdateDownloadSource source) {
-  final url = asset?[switch (source) {
-    UpdateDownloadSource.mirror => 'mirror_download_url',
-    UpdateDownloadSource.github => 'browser_download_url',
-  }];
-  return url is String ? url.trim() : '';
+  if (asset == null) return '';
+  final githubRaw = asset['browser_download_url'];
+  final githubUrl = githubRaw is String ? githubRaw.trim() : '';
+  if (source == UpdateDownloadSource.github) {
+    return githubUrl;
+  }
+  final mirrorRaw = asset['mirror_download_url'];
+  final mirrorUrl = mirrorRaw is String ? mirrorRaw.trim() : '';
+  if (mirrorUrl.isNotEmpty) {
+    return mirrorUrl;
+  }
+  // Fork GitHub Releases have no official mirror URL; proxy via gh-proxy on Windows.
+  if (Platform.isWindows && githubUrl.startsWith('https://github.com/')) {
+    return '${ApiEndpoints.ghProxyMirror}$githubUrl';
+  }
+  return githubUrl;
 }
 
 class UpdateIntegrityException implements Exception {

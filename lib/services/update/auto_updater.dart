@@ -169,7 +169,10 @@ class AutoUpdater {
   }
 
   Future<Map<String, dynamic>> _latestRelease() async {
-    final raw = await _downloadClient.getPlain(ApiEndpoints.latestAppMirror);
+    final endpoint = Platform.isWindows
+        ? ApiEndpoints.latestApp
+        : ApiEndpoints.latestAppMirror;
+    final raw = await _downloadClient.getPlain(endpoint);
     final data = json.decode(raw);
     if (data is! Map) {
       throw Exception('Invalid update response');

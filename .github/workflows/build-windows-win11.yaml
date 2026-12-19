@@ -17,13 +17,27 @@ jobs:
     name: "Build Windows x64 (Apple TV Theme)"
     runs-on: windows-latest
     permissions:
-      contents: read
+      contents: write
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
 
       - name: Enable Git longpaths
         run: git config --system core.longpaths true
+
+      - name: Compute release version
+        id: ver
+        shell: pwsh
+        run: |
+          $line = (Get-Content pubspec.yaml | Select-String '^version:\s*' | Select-Object -First 1).Line
+          $base = ($line -replace '^version:\s*', '').Trim().Split('+')[0].Trim()
+          $version = "$base.${{ github.run_number }}"
+          $zipName = "Kazumi_windows_apple_tv_$version.zip"
+          Write-Host "Computed version: $version ($zipName)"
+          echo "version=$version" >> $env:GITHUB_OUTPUT
+          echo "zip_name=$zipName" >> $env:GITHUB_OUTPUT
 
       - name: Ensure unzip is available for flutter-action
         shell: pwsh
@@ -54,6 +68,7 @@ jobs:
         shell: pwsh
         run: >-
           flutter build windows --release
+          --build-name=${{ steps.ver.outputs.version }}
           --dart-define=DANDANAPI_APPID=$env:DANDANAPI_APPID
           --dart-define=DANDANAPI_KEY=$env:DANDANAPI_KEY
           --dart-define=KAZUMI_APPID=$env:KAZUMI_APPID
@@ -61,11 +76,26 @@ jobs:
 
       - name: Package zip artifact
         shell: pwsh
-        run: Compress-Archive -Path build/windows/x64/runner/Release/* -DestinationPath Kazumi_apple_tv_x64.zip -Force
+        run: Compress-Archive -Path build/windows/x64/runner/Release/* -DestinationPath "${{ steps.ver.outputs.zip_name }}" -Force
 
       - name: Upload Windows x64 artifact
         uses: actions/upload-artifact@v4
         with:
           name: Kazumi_apple_tv_x64
-          path: Kazumi_apple_tv_x64.zip
+          path: ${{ steps.ver.outputs.zip_name }}
           retention-days: 30
+
+      - name: Publish GitHub Release for in-app update
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ steps.ver.outputs.version }}
+          name: "Kazumi Apple TV ${{ steps.ver.outputs.version }}"
+          make_latest: true
+          generate_release_notes: true
+          body: |
+            ### Kazumi Windows x64 · Apple TV 风格自用版 (${{ steps.ver.outputs.version }})
+
+            - 支持应用内一键原地更新并自动重启（更新源：`DEVGX/Kazumi`）
+            - 下载资源：`${{ steps.ver.outputs.zip_name }}`
+            - 分支：`apple-tv-theme`
+          files: ${{ steps.ver.outputs.zip_name }}

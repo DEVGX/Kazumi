@@ -62,9 +62,8 @@ class SettingsKeys {
     _SettingBoxKey.autoUpdate,
     true,
     group: SettingGroup.update,
-    // Disable official upstream auto-update by default on desktop custom fork
-    // so users do not accidentally overwrite the Apple TV UI build.
-    defaultResolver: (_) => !isDesktop(),
+    // In-app updates now point directly to DEVGX/Kazumi Apple TV Releases.
+    defaultResolver: (_) => true,
   );
   static const checkPluginUpdateOnStartup = SettingKey<bool>(
     'checkPluginUpdateOnStartup',
