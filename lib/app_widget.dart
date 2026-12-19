@@ -98,10 +98,17 @@ class _AppWidgetState extends State<AppWidget>
       GStorage.getSetting(SettingsKeys.useDynamicColor),
       notify: false,
     );
-    themeProvider.setFontFamily(
-      GStorage.getSetting(SettingsKeys.useSystemFont),
-      notify: false,
-    );
+    if (Platform.isWindows) {
+      themeProvider.setAppFontStyle(
+        GStorage.getSetting(SettingsKeys.appFontStyle),
+        notify: false,
+      );
+    } else {
+      themeProvider.setFontFamily(
+        GStorage.getSetting(SettingsKeys.useSystemFont),
+        notify: false,
+      );
+    }
 
     final color = _storedThemeColor();
     final oledEnhance = GStorage.getSetting(SettingsKeys.oledEnhance);

@@ -64,14 +64,14 @@ class _CollectCategories extends StatelessWidget {
       tabs: [
         for (final type in _collectCategories)
           Tab(
-            height: isAppleTv ? 34 : 48,
+            height: isAppleTv ? 38 : 48,
             child: Semantics(
               label: '${type?.label ?? '全部'}，${count(type)} 部',
               excludeSemantics: true,
               child: ConstrainedBox(
-                constraints: BoxConstraints(minWidth: isAppleTv ? 54 : 64),
+                constraints: BoxConstraints(minWidth: isAppleTv ? 58 : 64),
                 child: Padding(
-                  padding: EdgeInsets.symmetric(horizontal: isAppleTv ? 12 : 16),
+                  padding: EdgeInsets.symmetric(horizontal: isAppleTv ? 14 : 16),
                   child: ValueListenableBuilder(
                     valueListenable: selected,
                     builder: (context, value, _) => Text(
@@ -199,8 +199,8 @@ class _AppleSegmentIconButton extends StatelessWidget {
           onTap: onTap,
           child: AnimatedContainer(
             duration: const Duration(milliseconds: 160),
-            width: 34,
-            height: 28,
+            width: 38,
+            height: 32,
             decoration: ShapeDecoration(
               color: selected
                   ? (isDark ? const Color(0xFF3A3A3C) : Colors.white)
@@ -264,8 +264,8 @@ class _CollectSortMenu extends StatelessWidget {
               child: GestureDetector(
                 onTap: toggle,
                 child: Container(
-                  height: 34,
-                  padding: const EdgeInsets.symmetric(horizontal: 12),
+                  height: 38,
+                  padding: const EdgeInsets.symmetric(horizontal: 14),
                   decoration: ShapeDecoration(
                     color: AppleTvColors.controlFill(context),
                     shape: AppleSquircleBorder.circular(

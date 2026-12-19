@@ -125,27 +125,40 @@ class _PopularPageState extends State<PopularPage> {
                       : const <BangumiItem>[];
                   final sidePad =
                       MediaQuery.sizeOf(context).width >= 1100 ? 44.0 : 32.0;
+                  final heroHeight =
+                      (MediaQuery.sizeOf(context).height * 0.68).clamp(480.0, 620.0);
 
                   return Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
-                      AppleTvFullBleedHero(
-                        items: items.take(5).toList(),
-                        onOpen: (item) =>
-                            context.pushNamed('/info/', arguments: item),
+                      // Tuck the first shelf heading smoothly into the hero's
+                      // lower ease-out fade skirt so there is zero hard seam.
+                      Stack(
+                        clipBehavior: Clip.none,
+                        children: [
+                          AppleTvFullBleedHero(
+                            items: items.take(5).toList(),
+                            onOpen: (item) =>
+                                context.pushNamed('/info/', arguments: item),
+                          ),
+                          if (topRated.length >= 4)
+                            Padding(
+                              padding: EdgeInsets.only(top: heroHeight - 40),
+                              child: _AppleTvShelf(
+                                title: '高分精选',
+                                subtitle: '口碑最高的当下佳作',
+                                items: topRated,
+                                sidePadding: sidePad,
+                                ranked: true,
+                                alwaysShowRating: true,
+                              ),
+                            ),
+                        ],
                       ),
-                      const SizedBox(height: 8),
-                      if (topRated.length >= 4) ...[
-                        _AppleTvShelf(
-                          title: '高分精选',
-                          subtitle: '口碑最高的当下佳作',
-                          items: topRated,
-                          sidePadding: sidePad,
-                          ranked: true,
-                          alwaysShowRating: true,
-                        ),
-                        const SizedBox(height: 32),
-                      ],
+                      if (topRated.length >= 4)
+                        const SizedBox(height: 32)
+                      else
+                        const SizedBox(height: 12),
                       if (latest.length >= 4) ...[
                         _AppleTvShelf(
                           title: '最新放送',
@@ -567,16 +580,16 @@ class _AppleTvShelfState extends State<_AppleTvShelf> {
                       AppleLiquidGlassCircleButton(
                         tooltip: '向左滚动',
                         icon: Icons.chevron_left_rounded,
-                        size: 32,
-                        iconSize: 18,
+                        size: 36,
+                        iconSize: 20,
                         onTap: () => _scrollBy(-(cardWidth + spacing) * 3),
                       ),
                       const SizedBox(width: 8),
                       AppleLiquidGlassCircleButton(
                         tooltip: '向右滚动',
                         icon: Icons.chevron_right_rounded,
-                        size: 32,
-                        iconSize: 18,
+                        size: 36,
+                        iconSize: 20,
                         onTap: () => _scrollBy((cardWidth + spacing) * 3),
                       ),
                     ],

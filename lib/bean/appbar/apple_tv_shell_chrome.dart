@@ -1,10 +1,12 @@
 import 'dart:async';
 import 'dart:ui';
 
+import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:kazumi/bean/appbar/win11_shell_chrome.dart';
 import 'package:kazumi/bean/card/network_img_layer.dart';
 import 'package:kazumi/modules/bangumi/bangumi_item.dart';
+import 'package:kazumi/services/network/anime_banner_service.dart';
 import 'package:kazumi/utils/apple_squircle.dart';
 import 'package:kazumi/utils/win11_theme.dart';
 import 'package:window_manager/window_manager.dart';
@@ -23,7 +25,9 @@ class AppleTvNavDestination {
 
 /// Reusable Liquid Glass surface for the floating functional layer only
 /// (navigation bars, toolbars, back buttons, player transport controls).
-/// Falls back to a high-contrast opaque fill when High Contrast is enabled.
+///
+/// Uses a refined optical border and optional subtle top sheen on wide bars
+/// so small circular/pill buttons never display a thick white horizontal bar.
 class AppleLiquidGlassSurface extends StatelessWidget {
   const AppleLiquidGlassSurface({
     super.key,
@@ -32,6 +36,7 @@ class AppleLiquidGlassSurface extends StatelessWidget {
     this.circular = false,
     this.blurSigma = 26,
     this.overMedia = false,
+    this.showTopSheen = false,
     this.padding = EdgeInsets.zero,
     this.shadowOpacity,
   });
@@ -41,6 +46,7 @@ class AppleLiquidGlassSurface extends StatelessWidget {
   final bool circular;
   final double blurSigma;
   final bool overMedia;
+  final bool showTopSheen;
   final EdgeInsetsGeometry padding;
   final double? shadowOpacity;
 
@@ -51,39 +57,20 @@ class AppleLiquidGlassSurface extends StatelessWidget {
     final useDarkGlass = overMedia || isDark;
     final radius = borderRadius ?? 999.0;
 
+    final borderSide = BorderSide(
+      color: highContrast
+          ? Colors.white.withValues(alpha: 0.48)
+          : (useDarkGlass
+              ? Colors.white.withValues(alpha: overMedia ? 0.16 : 0.13)
+              : Colors.black.withValues(alpha: 0.08)),
+      width: highContrast ? 1.2 : 0.65,
+    );
+
     final ShapeBorder shape = circular
-        ? CircleBorder(
-            side: BorderSide(
-              color: Colors.white.withValues(
-                alpha: highContrast
-                    ? 0.45
-                    : (useDarkGlass ? 0.24 : 0.85),
-              ),
-              width: highContrast ? 1.3 : 1.0,
-            ),
-          )
+        ? CircleBorder(side: borderSide)
         : (radius >= 900
-            ? StadiumBorder(
-                side: BorderSide(
-                  color: Colors.white.withValues(
-                    alpha: highContrast
-                        ? 0.45
-                        : (useDarkGlass ? 0.24 : 0.85),
-                  ),
-                  width: highContrast ? 1.3 : 1.0,
-                ),
-              )
-            : AppleSquircleBorder.circular(
-                radius,
-                side: BorderSide(
-                  color: Colors.white.withValues(
-                    alpha: highContrast
-                        ? 0.45
-                        : (useDarkGlass ? 0.22 : 0.80),
-                  ),
-                  width: highContrast ? 1.3 : 1.0,
-                ),
-              ));
+            ? StadiumBorder(side: borderSide)
+            : AppleSquircleBorder.circular(radius, side: borderSide));
 
     final gradient = highContrast
         ? null
@@ -92,12 +79,12 @@ class AppleLiquidGlassSurface extends StatelessWidget {
             end: Alignment.bottomCenter,
             colors: useDarkGlass
                 ? [
-                    Colors.white.withValues(alpha: overMedia ? 0.20 : 0.16),
+                    Colors.white.withValues(alpha: overMedia ? 0.14 : 0.11),
                     const Color(0xFF1A1A1E)
-                        .withValues(alpha: overMedia ? 0.56 : 0.66),
+                        .withValues(alpha: overMedia ? 0.54 : 0.68),
                   ]
                 : [
-                    Colors.white.withValues(alpha: 0.86),
+                    Colors.white.withValues(alpha: 0.84),
                     Colors.white.withValues(alpha: 0.64),
                   ],
           );
@@ -112,30 +99,31 @@ class AppleLiquidGlassSurface extends StatelessWidget {
         shadows: [
           BoxShadow(
             color: Colors.black.withValues(
-              alpha: shadowOpacity ?? (useDarkGlass ? 0.44 : 0.11),
+              alpha: shadowOpacity ?? (useDarkGlass ? 0.36 : 0.09),
             ),
-            blurRadius: 24,
-            offset: const Offset(0, 8),
+            blurRadius: 20,
+            offset: const Offset(0, 6),
           ),
         ],
       ),
       child: Stack(
+        alignment: Alignment.center,
         children: [
-          // Top specular rim highlight characteristic of Liquid Glass.
-          if (!highContrast)
+          // Whisper-thin sheen strictly for wide bars (nav pill / player bar).
+          if (showTopSheen && !circular && !highContrast)
             Positioned(
-              left: circular ? 6 : 12,
-              right: circular ? 6 : 12,
-              top: 0.8,
+              left: 20,
+              right: 20,
+              top: 0.5,
               child: IgnorePointer(
                 child: Container(
-                  height: 1.0,
+                  height: 0.6,
                   decoration: BoxDecoration(
                     gradient: LinearGradient(
                       colors: [
                         Colors.white.withValues(alpha: 0.0),
                         Colors.white.withValues(
-                          alpha: useDarkGlass ? 0.42 : 0.92,
+                          alpha: useDarkGlass ? 0.22 : 0.55,
                         ),
                         Colors.white.withValues(alpha: 0.0),
                       ],
@@ -206,8 +194,8 @@ class _AppleLiquidGlassBackButtonState
     final useDark = widget.overMedia || AppleTvColors.isDark(context);
     final disableMotion = MediaQuery.disableAnimationsOf(context);
     final scale = _pressed && !disableMotion
-        ? 0.92
-        : (_hovered && !disableMotion ? 1.06 : 1.0);
+        ? 0.93
+        : (_hovered && !disableMotion ? 1.05 : 1.0);
 
     return Tooltip(
       message: widget.tooltip,
@@ -231,19 +219,17 @@ class _AppleLiquidGlassBackButtonState
                 disableMotion ? Duration.zero : const Duration(milliseconds: 140),
             curve: Curves.easeOutCubic,
             child: SizedBox(
-              width: 36,
-              height: 36,
+              width: 38,
+              height: 38,
               child: AppleLiquidGlassSurface(
                 circular: true,
                 blurSigma: 24,
                 overMedia: widget.overMedia,
-                shadowOpacity: _hovered ? 0.48 : 0.24,
-                child: Center(
-                  child: Icon(
-                    Icons.chevron_left_rounded,
-                    size: 23,
-                    color: useDark ? Colors.white : const Color(0xFF1D1D1F),
-                  ),
+                shadowOpacity: _hovered ? 0.42 : 0.22,
+                child: Icon(
+                  Icons.chevron_left_rounded,
+                  size: 24,
+                  color: useDark ? Colors.white : const Color(0xFF1D1D1F),
                 ),
               ),
             ),
@@ -261,8 +247,8 @@ class AppleLiquidGlassCircleButton extends StatefulWidget {
     required this.tooltip,
     required this.icon,
     required this.onTap,
-    this.size = 36,
-    this.iconSize = 17,
+    this.size = 38,
+    this.iconSize = 18,
     this.overMedia = false,
   });
 
@@ -299,7 +285,7 @@ class _AppleLiquidGlassCircleButtonState
           behavior: HitTestBehavior.opaque,
           onTap: widget.onTap,
           child: AnimatedScale(
-            scale: _hovered && enabled && !disableMotion ? 1.07 : 1.0,
+            scale: _hovered && enabled && !disableMotion ? 1.06 : 1.0,
             duration:
                 disableMotion ? Duration.zero : const Duration(milliseconds: 140),
             curve: Curves.easeOutCubic,
@@ -312,13 +298,11 @@ class _AppleLiquidGlassCircleButtonState
                   circular: true,
                   blurSigma: 24,
                   overMedia: widget.overMedia,
-                  shadowOpacity: _hovered ? 0.44 : 0.22,
-                  child: Center(
-                    child: Icon(
-                      widget.icon,
-                      size: widget.iconSize,
-                      color: useDark ? Colors.white : const Color(0xFF1D1D1F),
-                    ),
+                  shadowOpacity: _hovered ? 0.40 : 0.20,
+                  child: Icon(
+                    widget.icon,
+                    size: widget.iconSize,
+                    color: useDark ? Colors.white : const Color(0xFF1D1D1F),
                   ),
                 ),
               ),
@@ -330,7 +314,7 @@ class _AppleLiquidGlassCircleButtonState
   }
 }
 
-/// Floating Liquid Glass capsule button with icon/label for toolbar actions.
+/// Floating Liquid Glass capsule button with vertically centered icon/label.
 class AppleLiquidGlassPillButton extends StatefulWidget {
   const AppleLiquidGlassPillButton({
     super.key,
@@ -338,7 +322,7 @@ class AppleLiquidGlassPillButton extends StatefulWidget {
     required this.onTap,
     this.icon,
     this.overMedia = false,
-    this.height = 36,
+    this.height = 38,
   });
 
   final String label;
@@ -382,19 +366,22 @@ class _AppleLiquidGlassPillButtonState
                 borderRadius: 999,
                 blurSigma: 24,
                 overMedia: widget.overMedia,
-                shadowOpacity: _hovered ? 0.44 : 0.22,
-                padding: const EdgeInsets.symmetric(horizontal: 14),
+                shadowOpacity: _hovered ? 0.40 : 0.20,
+                padding: const EdgeInsets.symmetric(horizontal: 18),
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  crossAxisAlignment: CrossAxisAlignment.center,
                   children: [
                     if (widget.icon != null) ...[
-                      Icon(widget.icon, size: 15, color: fg),
-                      const SizedBox(width: 6),
+                      Icon(widget.icon, size: 17, color: fg),
+                      const SizedBox(width: 7),
                     ],
                     Text(
                       widget.label,
                       style: TextStyle(
-                        fontSize: 13,
+                        fontSize: 13.5,
+                        height: 1.0,
                         fontWeight: FontWeight.w600,
                         color: fg,
                       ),
@@ -423,7 +410,7 @@ class AppleTvTopBar extends StatelessWidget {
     required this.onRules,
     required this.onSettings,
     this.overMedia = false,
-    this.height = 68,
+    this.height = 72,
   });
 
   final List<AppleTvNavDestination> destinations;
@@ -450,7 +437,7 @@ class AppleTvTopBar extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final isDark = overMedia || AppleTvColors.isDark(context);
-    final compactWidth = MediaQuery.sizeOf(context).width < 980;
+    final compactWidth = MediaQuery.sizeOf(context).width < 1020;
     final fg = isDark ? Colors.white : AppleTvColors.textPrimary(context);
 
     return SizedBox(
@@ -458,7 +445,6 @@ class AppleTvTopBar extends StatelessWidget {
       child: Stack(
         alignment: Alignment.center,
         children: [
-          // Soft scroll edge gradient fade so floating Liquid Glass always reads clearly.
           Positioned.fill(
             child: IgnorePointer(
               child: DecoratedBox(
@@ -468,7 +454,8 @@ class AppleTvTopBar extends StatelessWidget {
                     end: Alignment.bottomCenter,
                     colors: isDark
                         ? [
-                            Colors.black.withValues(alpha: overMedia ? 0.54 : 0.72),
+                            Colors.black
+                                .withValues(alpha: overMedia ? 0.56 : 0.72),
                             Colors.black.withValues(alpha: 0.0),
                           ]
                         : [
@@ -480,7 +467,6 @@ class AppleTvTopBar extends StatelessWidget {
               ),
             ),
           ),
-          // Full-bar drag & double-click maximize region.
           Positioned.fill(
             child: GestureDetector(
               behavior: HitTestBehavior.translucent,
@@ -535,7 +521,8 @@ class AppleTvTopBar extends StatelessWidget {
                   tooltip: '搜索',
                   icon: Icons.search_rounded,
                   overMedia: overMedia,
-                  size: 36,
+                  size: 38,
+                  iconSize: 18,
                   onTap: onSearch,
                 ),
                 const SizedBox(width: 8),
@@ -543,7 +530,8 @@ class AppleTvTopBar extends StatelessWidget {
                   tooltip: '历史记录',
                   icon: Icons.history_rounded,
                   overMedia: overMedia,
-                  size: 36,
+                  size: 38,
+                  iconSize: 18,
                   onTap: onHistory,
                 ),
                 if (!compactWidth) ...[
@@ -552,7 +540,8 @@ class AppleTvTopBar extends StatelessWidget {
                     tooltip: '离线下载',
                     icon: Icons.download_outlined,
                     overMedia: overMedia,
-                    size: 36,
+                    size: 38,
+                    iconSize: 18,
                     onTap: onDownloads,
                   ),
                   const SizedBox(width: 8),
@@ -560,7 +549,8 @@ class AppleTvTopBar extends StatelessWidget {
                     tooltip: '规则管理',
                     icon: Icons.extension_outlined,
                     overMedia: overMedia,
-                    size: 36,
+                    size: 38,
+                    iconSize: 18,
                     onTap: onRules,
                   ),
                 ],
@@ -569,7 +559,8 @@ class AppleTvTopBar extends StatelessWidget {
                   tooltip: '设置',
                   icon: Icons.tune_rounded,
                   overMedia: overMedia,
-                  size: 36,
+                  size: 38,
+                  iconSize: 18,
                   onTap: onSettings,
                 ),
                 const SizedBox(width: 10),
@@ -577,7 +568,7 @@ class AppleTvTopBar extends StatelessWidget {
                   width: 1,
                   height: 18,
                   color: isDark
-                      ? Colors.white.withValues(alpha: 0.22)
+                      ? Colors.white.withValues(alpha: 0.20)
                       : Colors.black.withValues(alpha: 0.14),
                 ),
                 const SizedBox(width: 2),
@@ -588,11 +579,11 @@ class AppleTvTopBar extends StatelessWidget {
               ],
             ),
           ),
-          // Centered signature Apple TV floating Liquid Glass capsule nav.
           AppleLiquidGlassSurface(
             borderRadius: 999,
             blurSigma: 28,
             overMedia: overMedia,
+            showTopSheen: true,
             padding: const EdgeInsets.all(4),
             child: Row(
               mainAxisSize: MainAxisSize.min,
@@ -650,7 +641,9 @@ class _PillNavItemState extends State<_PillNavItem> {
             : Colors.transparent;
     final fg = selected
         ? (useDark ? Colors.black : Colors.white)
-        : (useDark ? Colors.white.withValues(alpha: 0.90) : const Color(0xFF1D1D1F));
+        : (useDark
+            ? Colors.white.withValues(alpha: 0.90)
+            : const Color(0xFF1D1D1F));
 
     return MouseRegion(
       cursor: SystemMouseCursors.click,
@@ -663,8 +656,8 @@ class _PillNavItemState extends State<_PillNavItem> {
           duration: const Duration(milliseconds: 180),
           curve: Curves.easeOutCubic,
           padding: EdgeInsets.symmetric(
-            horizontal: widget.compact ? 11 : 17,
-            vertical: 7,
+            horizontal: widget.compact ? 12 : 18,
+            vertical: 8,
           ),
           decoration: BoxDecoration(
             color: bg,
@@ -673,21 +666,22 @@ class _PillNavItemState extends State<_PillNavItem> {
                 ? [
                     BoxShadow(
                       color:
-                          Colors.black.withValues(alpha: useDark ? 0.30 : 0.16),
-                      blurRadius: 12,
-                      offset: const Offset(0, 3),
+                          Colors.black.withValues(alpha: useDark ? 0.28 : 0.14),
+                      blurRadius: 10,
+                      offset: const Offset(0, 2),
                     ),
                   ]
                 : null,
           ),
           child: Row(
             mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.center,
             children: [
               Icon(
                 selected
                     ? widget.destination.selectedIcon
                     : widget.destination.icon,
-                size: 15,
+                size: 16,
                 color: fg,
               ),
               const SizedBox(width: 6),
@@ -695,6 +689,7 @@ class _PillNavItemState extends State<_PillNavItem> {
                 widget.destination.label,
                 style: TextStyle(
                   fontSize: 13.5,
+                  height: 1.0,
                   fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
                   color: fg,
                   letterSpacing: -0.1,
@@ -708,9 +703,13 @@ class _PillNavItemState extends State<_PillNavItem> {
   }
 }
 
-/// Full-bleed edge-to-edge tvOS Watch Now Hero Banner that extends right up
-/// behind the floating Liquid Glass navigation bar and fades seamlessly into
-/// the canvas below.
+/// Full-bleed edge-to-edge tvOS Watch Now Hero Banner.
+///
+/// Automatically fetches panoramic widescreen banner artwork from AniList /
+/// Kitsu (no API key required). When a widescreen banner is found, it fills the
+/// top viewport edge-to-edge without a redundant side poster; otherwise it
+/// gracefully falls back to a softly blurred ambient backdrop with a sharp
+/// right-hand portrait poster.
 class AppleTvFullBleedHero extends StatefulWidget {
   const AppleTvFullBleedHero({
     super.key,
@@ -729,12 +728,14 @@ class _AppleTvFullBleedHeroState extends State<AppleTvFullBleedHero> {
   int _index = 0;
   bool _hovered = false;
   Timer? _timer;
+  final Map<int, String?> _banners = {};
 
   int get _count => widget.items.length.clamp(0, 5);
 
   @override
   void initState() {
     super.initState();
+    _preloadBanners();
     _startAutoAdvance();
   }
 
@@ -744,12 +745,29 @@ class _AppleTvFullBleedHeroState extends State<AppleTvFullBleedHero> {
     if (_count > 0 && _index >= _count) {
       _index = 0;
     }
+    _preloadBanners();
   }
 
   @override
   void dispose() {
     _timer?.cancel();
     super.dispose();
+  }
+
+  void _preloadBanners() {
+    for (int i = 0; i < _count; i++) {
+      final item = widget.items[i];
+      if (_banners.containsKey(item.id)) continue;
+      final cached = AnimeBannerService.instance.getCached(item.id);
+      if (cached != null) {
+        _banners[item.id] = cached;
+        continue;
+      }
+      AnimeBannerService.instance.fetchBannerUrl(item).then((url) {
+        if (!mounted) return;
+        setState(() => _banners[item.id] = url);
+      });
+    }
   }
 
   void _startAutoAdvance() {
@@ -770,16 +788,19 @@ class _AppleTvFullBleedHeroState extends State<AppleTvFullBleedHero> {
   Widget build(BuildContext context) {
     if (_count == 0) return const SizedBox.shrink();
     final item = widget.items[_index];
-    final imageUrl = item.images['large'] ?? '';
+    final bannerUrl = _banners[item.id];
+    final hasWideBanner = bannerUrl != null && bannerUrl.isNotEmpty;
+    final posterUrl = item.images['large'] ?? '';
     final title = item.nameCn.trim().isNotEmpty ? item.nameCn : item.name;
     final subtitle = item.name.trim() != title.trim() ? item.name.trim() : '';
     final summary = item.summary.trim().replaceAll(RegExp(r'\s+'), ' ');
     final tags = item.tags.take(3).map((t) => t.name).toList();
     final size = MediaQuery.sizeOf(context);
     final canvas = AppleTvColors.canvas(context);
-    final showPoster = size.width >= 820;
-    final heroHeight = (size.height * 0.68).clamp(470.0, 620.0);
-    final posterHeight = (heroHeight - 170.0).clamp(260.0, 380.0);
+    final isDark = AppleTvColors.isDark(context);
+    final showSidePoster = !hasWideBanner && size.width >= 820;
+    final heroHeight = (size.height * 0.68).clamp(480.0, 620.0);
+    final posterHeight = (heroHeight - 210.0).clamp(250.0, 360.0);
     final disableMotion = MediaQuery.disableAnimationsOf(context);
 
     return MouseRegion(
@@ -791,68 +812,89 @@ class _AppleTvFullBleedHeroState extends State<AppleTvFullBleedHero> {
         child: Stack(
           fit: StackFit.expand,
           children: [
-            // Full-bleed blurred ambient backdrop extending under top nav bar.
+            // Widescreen panoramic banner (AniList/Kitsu) or blurred fallback.
             AnimatedSwitcher(
               duration: disableMotion
                   ? Duration.zero
-                  : const Duration(milliseconds: 560),
-              child: SizedBox.expand(
-                key: ValueKey('hero_bg_${item.id}'),
-                child: ImageFiltered(
-                  imageFilter: ImageFilter.blur(sigmaX: 36, sigmaY: 36),
-                  child: Transform.scale(
-                    scale: 1.24,
-                    child: NetworkImgLayer(
-                      src: imageUrl,
-                      width: size.width,
-                      height: heroHeight,
-                      fit: BoxFit.cover,
-                      borderRadius: BorderRadius.zero,
+                  : const Duration(milliseconds: 600),
+              child: hasWideBanner
+                  ? SizedBox.expand(
+                      key: ValueKey('wide_${item.id}_$bannerUrl'),
+                      child: CachedNetworkImage(
+                        imageUrl: bannerUrl,
+                        fit: BoxFit.cover,
+                        alignment: Alignment.topCenter,
+                        filterQuality: FilterQuality.high,
+                        fadeInDuration: const Duration(milliseconds: 360),
+                        errorWidget: (_, __, ___) => _fallbackBackdrop(
+                          posterUrl,
+                          size.width,
+                          heroHeight,
+                        ),
+                      ),
+                    )
+                  : SizedBox.expand(
+                      key: ValueKey('fallback_${item.id}'),
+                      child: _fallbackBackdrop(
+                        posterUrl,
+                        size.width,
+                        heroHeight,
+                      ),
                     ),
-                  ),
-                ),
-              ),
             ),
-            // Left-to-right cinema scrim for razor-sharp white typography.
+            // Left-to-right cinema scrim for crisp white editorial copy.
             const DecoratedBox(
               decoration: BoxDecoration(
                 gradient: LinearGradient(
                   begin: Alignment.centerLeft,
                   end: Alignment.centerRight,
-                  stops: [0.0, 0.42, 0.78, 1.0],
+                  stops: [0.0, 0.36, 0.68, 1.0],
                   colors: [
-                    Color(0xD8000000),
-                    Color(0xA4060608),
-                    Color(0x48000000),
-                    Color(0x28000000),
+                    Color(0xD6000000),
+                    Color(0x96060608),
+                    Color(0x38000000),
+                    Color(0x18000000),
                   ],
                 ),
               ),
             ),
-            // Seamless bottom fade straight into the app canvas.
+            // Smooth multi-stop ease-out bottom fade directly into the canvas
+            // (eliminates any visible hard horizontal edge above the shelf).
             DecoratedBox(
               decoration: BoxDecoration(
                 gradient: LinearGradient(
                   begin: Alignment.topCenter,
                   end: Alignment.bottomCenter,
-                  stops: const [0.0, 0.25, 0.68, 0.90, 1.0],
+                  stops: const [
+                    0.0,
+                    0.20,
+                    0.42,
+                    0.58,
+                    0.72,
+                    0.84,
+                    0.93,
+                    1.0,
+                  ],
                   colors: [
-                    const Color(0x66000000),
+                    Color(isDark ? 0x66000000 : 0x52000000),
                     const Color(0x00000000),
-                    const Color(0x20000000),
-                    canvas.withValues(alpha: 0.76),
+                    canvas.withValues(alpha: 0.04),
+                    canvas.withValues(alpha: 0.16),
+                    canvas.withValues(alpha: 0.40),
+                    canvas.withValues(alpha: 0.72),
+                    canvas.withValues(alpha: 0.92),
                     canvas,
                   ],
                 ),
               ),
             ),
-            // Hero editorial foreground.
+            // Editorial foreground anchored lower-left with generous breathing room.
             Padding(
               padding: EdgeInsets.fromLTRB(
                 size.width >= 1100 ? 52 : 36,
                 96,
                 size.width >= 1100 ? 52 : 36,
-                52,
+                84,
               ),
               child: Row(
                 crossAxisAlignment: CrossAxisAlignment.end,
@@ -896,7 +938,7 @@ class _AppleTvFullBleedHeroState extends State<AppleTvFullBleedHero> {
                               letterSpacing: -1.0,
                               shadows: [
                                 Shadow(
-                                  color: Colors.black.withValues(alpha: 0.48),
+                                  color: Colors.black.withValues(alpha: 0.52),
                                   blurRadius: 18,
                                   offset: const Offset(0, 4),
                                 ),
@@ -910,7 +952,7 @@ class _AppleTvFullBleedHeroState extends State<AppleTvFullBleedHero> {
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
                               style: TextStyle(
-                                color: Colors.white.withValues(alpha: 0.72),
+                                color: Colors.white.withValues(alpha: 0.76),
                                 fontSize: 14.5,
                                 fontWeight: FontWeight.w500,
                               ),
@@ -925,7 +967,7 @@ class _AppleTvFullBleedHeroState extends State<AppleTvFullBleedHero> {
                                 maxLines: 3,
                                 overflow: TextOverflow.ellipsis,
                                 style: TextStyle(
-                                  color: Colors.white.withValues(alpha: 0.86),
+                                  color: Colors.white.withValues(alpha: 0.88),
                                   fontSize: 14.5,
                                   height: 1.52,
                                 ),
@@ -942,7 +984,7 @@ class _AppleTvFullBleedHeroState extends State<AppleTvFullBleedHero> {
                                 style: FilledButton.styleFrom(
                                   backgroundColor: Colors.white,
                                   foregroundColor: Colors.black,
-                                  minimumSize: const Size(140, 44),
+                                  minimumSize: const Size(146, 44),
                                   padding: const EdgeInsets.symmetric(
                                     horizontal: 26,
                                     vertical: 12,
@@ -958,6 +1000,7 @@ class _AppleTvFullBleedHeroState extends State<AppleTvFullBleedHero> {
                                   '立即观看',
                                   style: TextStyle(
                                     fontSize: 15,
+                                    height: 1.0,
                                     fontWeight: FontWeight.w700,
                                   ),
                                 ),
@@ -976,7 +1019,7 @@ class _AppleTvFullBleedHeroState extends State<AppleTvFullBleedHero> {
                                     item.airDate,
                                     style: TextStyle(
                                       color:
-                                          Colors.white.withValues(alpha: 0.68),
+                                          Colors.white.withValues(alpha: 0.72),
                                       fontSize: 13,
                                       fontWeight: FontWeight.w500,
                                       fontFeatures: const [
@@ -991,7 +1034,7 @@ class _AppleTvFullBleedHeroState extends State<AppleTvFullBleedHero> {
                       ),
                     ),
                   ),
-                  if (showPoster) ...[
+                  if (showSidePoster) ...[
                     const SizedBox(width: 44),
                     GestureDetector(
                       onTap: () => widget.onOpen(item),
@@ -1012,23 +1055,23 @@ class _AppleTvFullBleedHeroState extends State<AppleTvFullBleedHero> {
                                     18,
                                     side: BorderSide(
                                       color:
-                                          Colors.white.withValues(alpha: 0.32),
-                                      width: 1.1,
+                                          Colors.white.withValues(alpha: 0.24),
+                                      width: 0.9,
                                     ),
                                   ),
                                   shadows: [
                                     BoxShadow(
                                       color:
-                                          Colors.black.withValues(alpha: 0.66),
-                                      blurRadius: 42,
-                                      offset: const Offset(0, 20),
+                                          Colors.black.withValues(alpha: 0.62),
+                                      blurRadius: 38,
+                                      offset: const Offset(0, 18),
                                     ),
                                   ],
                                 ),
                                 child: AppleSquircleClip(
                                   radius: 17,
                                   child: NetworkImgLayer(
-                                    src: imageUrl,
+                                    src: posterUrl,
                                     width: posterHeight * 0.67,
                                     height: posterHeight,
                                     borderRadius: BorderRadius.zero,
@@ -1047,7 +1090,7 @@ class _AppleTvFullBleedHeroState extends State<AppleTvFullBleedHero> {
             // Floating Liquid Glass carousel prev/next arrows on hover.
             if (_count > 1) ...[
               Positioned(
-                left: 16,
+                left: 18,
                 top: 0,
                 bottom: 0,
                 child: Center(
@@ -1057,8 +1100,8 @@ class _AppleTvFullBleedHeroState extends State<AppleTvFullBleedHero> {
                     child: AppleLiquidGlassCircleButton(
                       tooltip: '上一部',
                       icon: Icons.chevron_left_rounded,
-                      iconSize: 22,
-                      size: 40,
+                      iconSize: 24,
+                      size: 42,
                       overMedia: true,
                       onTap: () => _goTo(_index - 1),
                     ),
@@ -1066,7 +1109,7 @@ class _AppleTvFullBleedHeroState extends State<AppleTvFullBleedHero> {
                 ),
               ),
               Positioned(
-                right: 16,
+                right: 18,
                 top: 0,
                 bottom: 0,
                 child: Center(
@@ -1076,17 +1119,17 @@ class _AppleTvFullBleedHeroState extends State<AppleTvFullBleedHero> {
                     child: AppleLiquidGlassCircleButton(
                       tooltip: '下一部',
                       icon: Icons.chevron_right_rounded,
-                      iconSize: 22,
-                      size: 40,
+                      iconSize: 24,
+                      size: 42,
                       overMedia: true,
                       onTap: () => _goTo(_index + 1),
                     ),
                   ),
                 ),
               ),
-              // Subtle indicator pills positioned cleanly at the bottom edge.
+              // Subtle indicator pills tucked gently above the shelf overlap.
               Positioned(
-                bottom: 18,
+                bottom: 50,
                 left: 0,
                 right: 0,
                 child: Row(
@@ -1105,7 +1148,7 @@ class _AppleTvFullBleedHeroState extends State<AppleTvFullBleedHero> {
                             decoration: BoxDecoration(
                               color: i == _index
                                   ? Colors.white
-                                  : Colors.white.withValues(alpha: 0.34),
+                                  : Colors.white.withValues(alpha: 0.36),
                               borderRadius: BorderRadius.circular(999),
                             ),
                           ),
@@ -1116,6 +1159,22 @@ class _AppleTvFullBleedHeroState extends State<AppleTvFullBleedHero> {
               ),
             ],
           ],
+        ),
+      ),
+    );
+  }
+
+  Widget _fallbackBackdrop(String posterUrl, double width, double height) {
+    return ImageFiltered(
+      imageFilter: ImageFilter.blur(sigmaX: 36, sigmaY: 36),
+      child: Transform.scale(
+        scale: 1.24,
+        child: NetworkImgLayer(
+          src: posterUrl,
+          width: width,
+          height: height,
+          fit: BoxFit.cover,
+          borderRadius: BorderRadius.zero,
         ),
       ),
     );
@@ -1138,11 +1197,11 @@ class _HeroGlassPill extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 5),
       decoration: BoxDecoration(
-        color: Colors.black.withValues(alpha: 0.36),
+        color: Colors.black.withValues(alpha: 0.38),
         borderRadius: BorderRadius.circular(999),
         border: Border.all(
-          color: Colors.white.withValues(alpha: 0.24),
-          width: 0.8,
+          color: Colors.white.withValues(alpha: 0.18),
+          width: 0.7,
         ),
       ),
       child: Row(

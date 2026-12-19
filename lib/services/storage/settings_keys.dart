@@ -450,6 +450,12 @@ class SettingsKeys {
     group: SettingGroup.theme,
     defaultResolver: (_) => isDesktop(),
   );
+  static final appFontStyle = SettingKey<String>(
+    'appFontStyle',
+    'pingfang',
+    group: SettingGroup.theme,
+    defaultResolver: (_) => isDesktop() ? 'pingfang' : 'misans',
+  );
   static const forceAdBlocker = SettingKey<bool>(
     _SettingBoxKey.forceAdBlocker,
     false,
@@ -664,6 +670,7 @@ class SettingsKeys {
     timelineNotShowWatchedBangumis,
     timelineOnlyShowWatchingBangumis,
     useSystemFont,
+    appFontStyle,
     forceAdBlocker,
     backgroundPlayback,
     proxyEnable,

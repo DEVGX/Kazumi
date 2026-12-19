@@ -94,6 +94,7 @@ class PlayerTransportBar extends StatelessWidget {
         borderRadius: 20,
         blurSigma: 26,
         overMedia: true,
+        showTopSheen: true,
         padding: const EdgeInsets.fromLTRB(10, 10, 10, 4),
         child: content,
       ),

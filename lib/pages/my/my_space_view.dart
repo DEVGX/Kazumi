@@ -639,8 +639,8 @@ class MySettingsButton extends StatelessWidget {
           child: GestureDetector(
             onTap: onTap,
             child: Container(
-              height: 34,
-              padding: const EdgeInsets.symmetric(horizontal: 14),
+              height: 38,
+              padding: const EdgeInsets.symmetric(horizontal: 16),
               decoration: ShapeDecoration(
                 color: AppleTvColors.controlFill(context),
                 shape: AppleSquircleBorder.circular(
@@ -1254,14 +1254,14 @@ class _AppleSettingsRowState extends State<_AppleSettingsRow> {
           child: Row(
             children: [
               Container(
-                width: 30,
-                height: 30,
+                width: 32,
+                height: 32,
                 decoration: ShapeDecoration(
                   color: widget.badgeColor,
                   shape: AppleSquircleBorder.circular(8),
                 ),
                 alignment: Alignment.center,
-                child: Icon(widget.icon, size: 17, color: Colors.white),
+                child: Icon(widget.icon, size: 18, color: Colors.white),
               ),
               const SizedBox(width: 14),
               Expanded(

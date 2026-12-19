@@ -579,8 +579,8 @@ class _CollectEntryMenu extends StatelessWidget {
                     child: GestureDetector(
                       onTap: toggle,
                       child: Container(
-                        height: 32,
-                        padding: const EdgeInsets.symmetric(horizontal: 12),
+                        height: 36,
+                        padding: const EdgeInsets.symmetric(horizontal: 14),
                         decoration: ShapeDecoration(
                           color: AppleTvColors.controlFill(context),
                           shape: const StadiumBorder(),
@@ -614,11 +614,11 @@ class _CollectEntryMenu extends StatelessWidget {
                   onPressed: toggle,
                   style: IconButton.styleFrom(
                     foregroundColor: AppleTvColors.textSecondary(context),
-                    minimumSize: const Size(32, 32),
+                    minimumSize: const Size(36, 36),
                     padding: EdgeInsets.zero,
                     visualDensity: VisualDensity.compact,
                   ),
-                  icon: const Icon(Icons.more_horiz_rounded, size: 18),
+                  icon: const Icon(Icons.more_horiz_rounded, size: 19),
                 );
         }
         return showStatusLabel

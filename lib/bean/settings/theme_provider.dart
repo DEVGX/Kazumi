@@ -1,13 +1,29 @@
+import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:kazumi/utils/constants.dart';
+
+/// Font family name for PingFang SC ("苹方") installed on Windows/Apple OS.
+const String pingFangFontFamily = 'PingFang SC';
+
+/// Resolves a persisted font style key ('pingfang' | 'misans' | 'system')
+/// into a Flutter `fontFamily` value.
+String? resolveAppFontFamily(String style) {
+  return switch (style) {
+    'pingfang' => pingFangFontFamily,
+    'misans' => customAppFontFamily,
+    'system' => null,
+    _ => Platform.isWindows ? pingFangFontFamily : customAppFontFamily,
+  };
+}
 
 class ThemeProvider extends ChangeNotifier {
   ThemeMode themeMode = ThemeMode.system;
   bool useDynamicColor = false;
   late ThemeData light;
   late ThemeData dark;
-  String? currentFontFamily = customAppFontFamily;
+  String? currentFontFamily =
+      Platform.isWindows ? pingFangFontFamily : customAppFontFamily;
 
   /// Returns true if the effective theme is dark mode.
   /// Automatically gets platform brightness when themeMode is ThemeMode.system.
@@ -37,6 +53,11 @@ class ThemeProvider extends ChangeNotifier {
 
   void setFontFamily(bool useSystemFont, {bool notify = true}) {
     currentFontFamily = useSystemFont ? null : customAppFontFamily;
+    if (notify) notifyListeners();
+  }
+
+  void setAppFontStyle(String style, {bool notify = true}) {
+    currentFontFamily = resolveAppFontFamily(style);
     if (notify) notifyListeners();
   }
 }

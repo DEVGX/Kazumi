@@ -28,6 +28,7 @@ class _ThemeSettingsPageState extends State<ThemeSettingsPage> {
   late bool useDynamicColor;
   late bool showWindowButton;
   late bool useSystemFont;
+  late String appFontStyle;
   late final ThemeProvider themeProvider;
 
   @override
@@ -39,6 +40,7 @@ class _ThemeSettingsPageState extends State<ThemeSettingsPage> {
     useDynamicColor = GStorage.getSetting(SettingsKeys.useDynamicColor);
     showWindowButton = GStorage.getSetting(SettingsKeys.showWindowButton);
     useSystemFont = GStorage.getSetting(SettingsKeys.useSystemFont);
+    appFontStyle = GStorage.getSetting(SettingsKeys.appFontStyle);
     themeProvider = context.read<ThemeProvider>();
   }
 
@@ -195,26 +197,51 @@ class _ThemeSettingsPageState extends State<ThemeSettingsPage> {
                 title: Text('动态配色'),
                 initialValue: useDynamicColor,
               ),
-              SettingsTile.switchTile(
-                leading: Icons.font_download_rounded,
-                onToggle: (value) async {
-                  useSystemFont = value ?? !useSystemFont;
-                  await GStorage.putSetting(
-                      SettingsKeys.useSystemFont, useSystemFont);
-                  themeProvider.setFontFamily(useSystemFont);
-                  dynamic color;
-                  if (defaultThemeColor == 'default') {
-                    color = defaultAppThemeColor();
-                  } else {
-                    color = Color(int.parse(defaultThemeColor, radix: 16));
-                  }
-                  setTheme(color);
-                  setState(() {});
-                },
-                title: Text('使用系统字体'),
-                description: Text('关闭后使用 MI Sans 字体'),
-                initialValue: useSystemFont,
-              ),
+              if (Platform.isWindows)
+                SettingsDropdownTile<String>(
+                  leading: Icons.font_download_rounded,
+                  title: const Text('界面字体'),
+                  description: const Text('苹方未安装时自动平滑回退至 MiSans'),
+                  value: appFontStyle,
+                  fallbackLabel: '苹方 (PingFang SC)',
+                  options: const {
+                    'pingfang': '苹方 (PingFang SC)',
+                    'misans': 'MiSans (内置)',
+                    'system': 'Windows 系统默认',
+                  },
+                  onChanged: (style) async {
+                    appFontStyle = style;
+                    await GStorage.putSetting(
+                        SettingsKeys.appFontStyle, style);
+                    themeProvider.setAppFontStyle(style);
+                    final color = defaultThemeColor == 'default'
+                        ? defaultAppThemeColor()
+                        : Color(int.parse(defaultThemeColor, radix: 16));
+                    setTheme(color);
+                    setState(() {});
+                  },
+                )
+              else
+                SettingsTile.switchTile(
+                  leading: Icons.font_download_rounded,
+                  onToggle: (value) async {
+                    useSystemFont = value ?? !useSystemFont;
+                    await GStorage.putSetting(
+                        SettingsKeys.useSystemFont, useSystemFont);
+                    themeProvider.setFontFamily(useSystemFont);
+                    dynamic color;
+                    if (defaultThemeColor == 'default') {
+                      color = defaultAppThemeColor();
+                    } else {
+                      color = Color(int.parse(defaultThemeColor, radix: 16));
+                    }
+                    setTheme(color);
+                    setState(() {});
+                  },
+                  title: Text('使用系统字体'),
+                  description: Text('关闭后使用 MI Sans 字体'),
+                  initialValue: useSystemFont,
+                ),
             ],
             bottomInfo: Text('动态配色仅支持安卓12及以上和桌面平台'),
           ),

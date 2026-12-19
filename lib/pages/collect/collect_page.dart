@@ -135,8 +135,8 @@ class _CollectPageState extends State<CollectPage> with KazumiDialogOwner {
                             ? null
                             : _sync,
                         child: Container(
-                          height: 34,
-                          padding: const EdgeInsets.symmetric(horizontal: 14),
+                          height: 38,
+                          padding: const EdgeInsets.symmetric(horizontal: 16),
                           decoration: ShapeDecoration(
                             color: AppleTvColors.controlFill(context),
                             shape: AppleSquircleBorder.circular(

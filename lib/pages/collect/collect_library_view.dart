@@ -348,7 +348,7 @@ class _CollectLibraryViewState extends State<CollectLibraryView>
     return Semantics(
       label: '搜索收藏',
       child: SizedBox(
-        height: 36,
+        height: 40,
         child: TextField(
           controller: _searchController,
           focusNode: _searchFocus,

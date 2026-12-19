@@ -242,7 +242,7 @@ class _ScaffoldMenu extends State<ScaffoldMenu> with RouteAware {
             Positioned.fill(
               child: AnimatedPadding(
                 duration: const Duration(milliseconds: 180),
-                padding: EdgeInsets.only(top: isPopular ? 0 : 68),
+                padding: EdgeInsets.only(top: isPopular ? 0 : 72),
                 child: NotificationListener<NavigationNotification>(
                   onNotification: (notification) => !notification.canHandlePop,
                   child: RouterOutlet(key: _outletKey),

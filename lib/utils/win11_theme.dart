@@ -198,16 +198,27 @@ ThemeData buildAppTheme({
     shadow: Colors.black.withValues(alpha: isDark ? 0.65 : 0.16),
   );
 
-  final resolvedFontFamily = fontFamily ?? 'SF Pro Display';
-  const fontFallback = [
-    'SF Pro Text',
-    'Segoe UI Variable Display',
-    'Segoe UI',
-    'PingFang SC',
-    'Microsoft YaHei UI',
-    'Microsoft YaHei',
-    'MI_Sans_Regular',
-  ];
+  final resolvedFontFamily = fontFamily ?? 'Segoe UI Variable Text';
+  final fontFallback = fontFamily == null
+      ? const [
+          'Segoe UI Variable Display',
+          'Segoe UI',
+          'Microsoft YaHei UI',
+          'Microsoft YaHei',
+          'MI_Sans_Regular',
+        ]
+      : const [
+          'PingFang SC',
+          'PingFang SC Regular',
+          '苹方',
+          'SF Pro Display',
+          'SF Pro Text',
+          'MI_Sans_Regular',
+          'Segoe UI Variable Display',
+          'Segoe UI',
+          'Microsoft YaHei UI',
+          'Microsoft YaHei',
+        ];
 
   final cardShape = AppleSquircleBorder.circular(
     14,

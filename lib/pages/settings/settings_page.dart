@@ -436,17 +436,17 @@ class _RailDestinationState extends State<_RailDestination> {
             onTap: onTap,
             child: AnimatedContainer(
               duration: const Duration(milliseconds: 120),
-              height: 40,
-              padding: const EdgeInsets.symmetric(horizontal: 10),
+              height: 44,
+              padding: const EdgeInsets.symmetric(horizontal: 11),
               decoration: ShapeDecoration(
                 color: bg,
-                shape: AppleSquircleBorder.circular(9),
+                shape: AppleSquircleBorder.circular(10),
               ),
               child: Row(
                 children: [
                   Container(
-                    width: 26,
-                    height: 26,
+                    width: 28,
+                    height: 28,
                     decoration: ShapeDecoration(
                       color: selected
                           ? Colors.white.withValues(alpha: 0.22)
@@ -454,14 +454,14 @@ class _RailDestinationState extends State<_RailDestination> {
                       shape: AppleSquircleBorder.circular(7),
                     ),
                     alignment: Alignment.center,
-                    child: Icon(category.icon, size: 15, color: Colors.white),
+                    child: Icon(category.icon, size: 16, color: Colors.white),
                   ),
-                  const SizedBox(width: 11),
+                  const SizedBox(width: 12),
                   Expanded(
                     child: Text(
                       category.label,
                       style: TextStyle(
-                        fontSize: 13.5,
+                        fontSize: 14,
                         fontWeight: selected ? FontWeight.w600 : FontWeight.w500,
                         color: fg,
                       ),
