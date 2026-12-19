@@ -1,8 +1,10 @@
+import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:kazumi/bean/settings/settings_list.dart';
 import 'package:kazumi/bean/widget/content_section.dart';
 import 'package:kazumi/bean/widget/state_presentation.dart';
 import 'package:kazumi/modules/my/watch_stats.dart';
+import 'package:kazumi/utils/win11_theme.dart';
 import 'package:material_new_shapes/material_new_shapes.dart';
 
 enum MyDestination {
@@ -241,9 +243,16 @@ class _WatchStatsPanel extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
+    final isWin11 = Platform.isWindows;
     return Material(
-      color: compact ? colors.primaryContainer : colors.surfaceContainerHigh,
-      borderRadius: BorderRadius.circular(compact ? 28 : 48),
+      color: compact ? colors.primaryContainer : colors.surfaceContainerLow,
+      shape: RoundedRectangleBorder(
+        borderRadius:
+            BorderRadius.circular(isWin11 ? 8 : (compact ? 28 : 48)),
+        side: isWin11
+            ? BorderSide(color: Win11Colors.stroke(context), width: 1)
+            : BorderSide.none,
+      ),
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 16),
         child: Column(
@@ -396,12 +405,14 @@ class _RulesTile extends StatelessWidget {
     return _ExpressiveAction(
       color: colors.primary,
       foreground: colors.onPrimary,
-      radius: const BorderRadius.only(
-        topLeft: Radius.circular(28),
-        topRight: Radius.circular(64),
-        bottomLeft: Radius.circular(28),
-        bottomRight: Radius.circular(28),
-      ),
+      radius: Platform.isWindows
+          ? const BorderRadius.all(Radius.circular(8))
+          : const BorderRadius.only(
+              topLeft: Radius.circular(28),
+              topRight: Radius.circular(64),
+              bottomLeft: Radius.circular(28),
+              bottomRight: Radius.circular(28),
+            ),
       onTap: onTap,
       child: Padding(
         padding: const EdgeInsets.all(24),
@@ -510,9 +521,16 @@ class _PreferencesPanel extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
+    final isWin11 = Platform.isWindows;
     return Material(
       color: colors.surfaceContainerLow,
-      borderRadius: _tileRadius,
+      shape: RoundedRectangleBorder(
+        borderRadius:
+            isWin11 ? const BorderRadius.all(Radius.circular(8)) : _tileRadius,
+        side: isWin11
+            ? BorderSide(color: Win11Colors.stroke(context), width: 1)
+            : BorderSide.none,
+      ),
       child: Padding(
         padding: const EdgeInsets.all(20),
         child: Column(
@@ -576,10 +594,12 @@ class _PreferenceAction extends StatelessWidget {
     return _ExpressiveAction(
       color: colors.secondaryContainer,
       foreground: colors.onSecondaryContainer,
-      radius: BorderRadius.horizontal(
-        left: Radius.circular(first ? 24 : 8),
-        right: Radius.circular(last ? 24 : 8),
-      ),
+      radius: Platform.isWindows
+          ? const BorderRadius.all(Radius.circular(6))
+          : BorderRadius.horizontal(
+              left: Radius.circular(first ? 24 : 8),
+              right: Radius.circular(last ? 24 : 8),
+            ),
       onTap: onTap,
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 18),
@@ -638,7 +658,8 @@ class _ArrowCue extends StatelessWidget {
           width: 52,
           height: 32,
           decoration: BoxDecoration(
-              color: color, borderRadius: BorderRadius.circular(20)),
+              color: color,
+              borderRadius: BorderRadius.circular(Platform.isWindows ? 6 : 20)),
           child: Icon(Icons.arrow_forward_rounded, color: foreground, size: 20),
         ),
       );
@@ -668,7 +689,10 @@ class _ExpressiveActionState extends State<_ExpressiveAction> {
 
   @override
   Widget build(BuildContext context) {
-    final reducedMotion = MediaQuery.disableAnimationsOf(context);
+    final isWin11 = Platform.isWindows;
+    final effectiveRadius =
+        isWin11 ? const BorderRadius.all(Radius.circular(8)) : widget.radius;
+    final reducedMotion = MediaQuery.disableAnimationsOf(context) || isWin11;
     final duration = reducedMotion
         ? Duration.zero
         : Duration(milliseconds: _pressed ? 150 : 300);
@@ -684,7 +708,13 @@ class _ExpressiveActionState extends State<_ExpressiveAction> {
           clipBehavior: Clip.antiAlias,
           decoration: BoxDecoration(
             color: widget.color,
-            borderRadius: _pressed ? BorderRadius.circular(16) : widget.radius,
+            borderRadius: isWin11
+                ? effectiveRadius
+                : (_pressed ? BorderRadius.circular(16) : effectiveRadius),
+            border: isWin11 &&
+                    widget.color != Theme.of(context).colorScheme.primary
+                ? Border.all(color: Win11Colors.stroke(context), width: 1)
+                : null,
           ),
           child: Material(
             type: MaterialType.transparency,

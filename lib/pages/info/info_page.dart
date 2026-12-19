@@ -8,6 +8,7 @@ import 'package:flutter_modular/flutter_modular.dart';
 import 'package:window_manager/window_manager.dart';
 
 import 'package:kazumi/bean/appbar/drag_to_move_bar.dart' as dtb;
+import 'package:kazumi/bean/appbar/win11_shell_chrome.dart';
 import 'package:kazumi/bean/card/bangumi_info_card.dart';
 import 'package:kazumi/bean/card/network_img_layer.dart';
 import 'package:kazumi/bean/dialog/adaptive_bottom_sheet.dart';
@@ -392,8 +393,17 @@ class _InfoPageState extends State<InfoPage>
                     ),
                   ),
                   if (isDesktop() && !showWindowButton)
-                    CloseButton(onPressed: () => windowManager.close()),
-                  SizedBox(width: 8),
+                    if (Platform.isWindows)
+                      Align(
+                        alignment: Alignment.topCenter,
+                        child: Win11CaptionButtons(height: 38),
+                      )
+                    else ...[
+                      CloseButton(onPressed: () => windowManager.close()),
+                      const SizedBox(width: 8),
+                    ]
+                  else
+                    const SizedBox(width: 8),
                 ],
                 toolbarHeight: kToolbarHeight + topOffset,
                 stretch: true,

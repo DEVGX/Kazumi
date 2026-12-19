@@ -80,6 +80,7 @@ void main() async {
     final lowResolution = await isLowResolution();
     final windowOptions = WindowOptions(
       size: lowResolution ? const Size(840, 600) : const Size(1280, 860),
+      minimumSize: const Size(840, 560),
       center: true,
       skipTaskbar: false,
       // macOS embeds native buttons in the Flutter view.

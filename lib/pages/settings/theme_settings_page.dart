@@ -2,7 +2,6 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter_modular/flutter_modular.dart';
 import 'package:kazumi/bean/card/palette_card.dart';
-import 'package:kazumi/utils/constants.dart';
 import 'package:kazumi/services/storage/storage.dart';
 import 'package:kazumi/bean/dialog/dialog_helper.dart';
 import 'package:kazumi/bean/settings/theme_provider.dart';
@@ -13,6 +12,7 @@ import 'package:kazumi/bean/settings/settings_list.dart';
 import 'package:window_manager/window_manager.dart';
 import 'package:kazumi/utils/device.dart';
 import 'package:kazumi/utils/theme.dart';
+import 'package:kazumi/utils/win11_theme.dart';
 
 class ThemeSettingsPage extends StatefulWidget {
   const ThemeSettingsPage({super.key});
@@ -43,24 +43,18 @@ class _ThemeSettingsPageState extends State<ThemeSettingsPage> {
   }
 
   void setTheme(Color? color) {
-    var defaultDarkTheme = ThemeData(
-        useMaterial3: true,
-        fontFamily: themeProvider.currentFontFamily,
-        brightness: Brightness.dark,
-        colorSchemeSeed: color,
-        progressIndicatorTheme: progressIndicatorTheme2024,
-        sliderTheme: sliderTheme2024,
-        pageTransitionsTheme: pageTransitionsTheme2024);
-    var oledTheme = oledDarkTheme(defaultDarkTheme);
+    final defaultDarkTheme = buildAppTheme(
+      brightness: Brightness.dark,
+      fontFamily: themeProvider.currentFontFamily,
+      color: color,
+    );
+    final oledTheme = oledDarkTheme(defaultDarkTheme);
     themeProvider.setTheme(
-      ThemeData(
-          useMaterial3: true,
-          fontFamily: themeProvider.currentFontFamily,
-          brightness: Brightness.light,
-          colorSchemeSeed: color,
-          progressIndicatorTheme: progressIndicatorTheme2024,
-          sliderTheme: sliderTheme2024,
-          pageTransitionsTheme: pageTransitionsTheme2024),
+      buildAppTheme(
+        brightness: Brightness.light,
+        fontFamily: themeProvider.currentFontFamily,
+        color: color,
+      ),
       oledEnhance ? oledTheme : defaultDarkTheme,
     );
     defaultThemeColor = color?.toARGB32().toRadixString(16) ?? 'default';
@@ -68,24 +62,19 @@ class _ThemeSettingsPageState extends State<ThemeSettingsPage> {
   }
 
   void resetTheme() {
-    var defaultDarkTheme = ThemeData(
-        useMaterial3: true,
-        fontFamily: themeProvider.currentFontFamily,
-        brightness: Brightness.dark,
-        colorSchemeSeed: Colors.green,
-        progressIndicatorTheme: progressIndicatorTheme2024,
-        sliderTheme: sliderTheme2024,
-        pageTransitionsTheme: pageTransitionsTheme2024);
-    var oledTheme = oledDarkTheme(defaultDarkTheme);
+    final defaultColor = defaultAppThemeColor();
+    final defaultDarkTheme = buildAppTheme(
+      brightness: Brightness.dark,
+      fontFamily: themeProvider.currentFontFamily,
+      color: defaultColor,
+    );
+    final oledTheme = oledDarkTheme(defaultDarkTheme);
     themeProvider.setTheme(
-      ThemeData(
-          useMaterial3: true,
-          fontFamily: themeProvider.currentFontFamily,
-          brightness: Brightness.light,
-          colorSchemeSeed: Colors.green,
-          progressIndicatorTheme: progressIndicatorTheme2024,
-          sliderTheme: sliderTheme2024,
-          pageTransitionsTheme: pageTransitionsTheme2024),
+      buildAppTheme(
+        brightness: Brightness.light,
+        fontFamily: themeProvider.currentFontFamily,
+        color: defaultColor,
+      ),
       oledEnhance ? oledTheme : defaultDarkTheme,
     );
     defaultThemeColor = 'default';
@@ -118,7 +107,7 @@ class _ThemeSettingsPageState extends State<ThemeSettingsPage> {
     dynamic color;
     oledEnhance = GStorage.getSetting(SettingsKeys.oledEnhance);
     if (defaultThemeColor == 'default') {
-      color = Colors.green;
+      color = defaultAppThemeColor();
     } else {
       color = Color(int.parse(defaultThemeColor, radix: 16));
     }
@@ -215,7 +204,7 @@ class _ThemeSettingsPageState extends State<ThemeSettingsPage> {
                   themeProvider.setFontFamily(useSystemFont);
                   dynamic color;
                   if (defaultThemeColor == 'default') {
-                    color = Colors.green;
+                    color = defaultAppThemeColor();
                   } else {
                     color = Color(int.parse(defaultThemeColor, radix: 16));
                   }

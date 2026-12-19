@@ -1,9 +1,11 @@
+import 'dart:io';
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 
 import 'package:kazumi/bean/widget/expressive_motion.dart';
 import 'package:kazumi/bean/widget/tonal_card.dart';
+import 'package:kazumi/utils/win11_theme.dart';
 
 // Compose Material 3 segmented list item tokens.
 const double splitListRowGap = 2;
@@ -92,6 +94,46 @@ class _SplitListRowState extends State<SplitListRow> {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final colors = theme.colorScheme;
+    if (Platform.isWindows) {
+      final stroke = Win11Colors.stroke(context);
+      final radius = BorderRadius.vertical(
+        top: Radius.circular(widget.first ? 8 : 2),
+        bottom: Radius.circular(widget.last ? 8 : 2),
+      );
+      final child = ListTileTheme(
+        data: theme.listTileTheme.copyWith(
+          contentPadding:
+              const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
+          titleTextStyle:
+              theme.textTheme.bodyLarge?.copyWith(color: colors.onSurface),
+          subtitleTextStyle: theme.textTheme.bodyMedium
+              ?.copyWith(color: colors.onSurfaceVariant),
+        ),
+        child: widget.onTap == null
+            ? widget.child
+            : InkWell(
+                onTap: widget.onTap,
+                statesController: _states,
+                child: widget.child,
+              ),
+      );
+      return Material(
+        animationDuration: Duration.zero,
+        color: widget.selected
+            ? colors.secondaryContainer
+            : (widget.color ?? colors.surfaceContainerLow),
+        shape: RoundedRectangleBorder(
+          borderRadius: radius,
+          side: BorderSide(color: stroke, width: 1),
+        ),
+        clipBehavior: Clip.antiAlias,
+        child: _SplitRowScope(
+          states: _states,
+          selection: widget.selected ? 1.0 : 0.0,
+          child: child,
+        ),
+      );
+    }
     final radius = widget.selected ? _outerRadius : _interactionRadius;
     final child = ListTileTheme(
       data: theme.listTileTheme.copyWith(

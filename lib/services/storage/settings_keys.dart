@@ -443,10 +443,11 @@ class SettingsKeys {
     false,
     group: SettingGroup.collect,
   );
-  static const useSystemFont = SettingKey<bool>(
+  static final useSystemFont = SettingKey<bool>(
     _SettingBoxKey.useSystemFont,
     false,
     group: SettingGroup.theme,
+    defaultResolver: (_) => isDesktop(),
   );
   static const forceAdBlocker = SettingKey<bool>(
     _SettingBoxKey.forceAdBlocker,

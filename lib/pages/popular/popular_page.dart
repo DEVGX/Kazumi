@@ -1,6 +1,8 @@
+import 'dart:io';
 import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'package:flutter_modular/flutter_modular.dart';
+import 'package:kazumi/bean/appbar/win11_shell_chrome.dart';
 import 'package:kazumi/bean/widget/bangumi_mirror_error_widget.dart';
 import 'package:kazumi/bean/widget/kazumi_menu.dart';
 import 'package:kazumi/modules/bangumi/bangumi_item.dart';
@@ -159,33 +161,44 @@ class _PopularPageState extends State<PopularPage> {
 
   Widget buildSliverAppBar() {
     final theme = Theme.of(context);
+    final isWin11Shell =
+        Platform.isWindows && Win11ShellScope.isInside(context);
+    final expandedHeight = isWin11Shell ? 64.0 : 120.0;
     return SliverAppBar(
       pinned: true,
-      stretch: true,
-      expandedHeight: 120,
+      stretch: !isWin11Shell,
+      expandedHeight: expandedHeight,
+      toolbarHeight: isWin11Shell ? 64.0 : kToolbarHeight,
       elevation: 0,
+      scrolledUnderElevation: 0,
       titleSpacing: 0,
       centerTitle: false,
-      backgroundColor: Theme.of(context).colorScheme.surface,
+      backgroundColor: theme.colorScheme.surface,
       actions: buildActions(),
       title: null,
       flexibleSpace: SafeArea(
         child: dtb.DragToMoveArea(
           child: LayoutBuilder(
             builder: (context, constraints) {
-              final double maxExtent = 120 - MediaQuery.of(context).padding.top;
-              final t = (1 -
-                  ((constraints.maxHeight - kToolbarHeight) /
-                          (maxExtent - kToolbarHeight))
-                      .clamp(0.0, 1.0));
-              // 字重收缩后为 w500，展开时为 w700
-              final fontWeight = t < 0.5 ? FontWeight.w700 : FontWeight.w500;
-              final fontSize = lerpDouble(28, 20, t)!;
+              final double maxExtent =
+                  expandedHeight - MediaQuery.of(context).padding.top;
+              final denom = maxExtent - kToolbarHeight;
+              final t = isWin11Shell || denom <= 0
+                  ? 1.0
+                  : (1 - ((constraints.maxHeight - kToolbarHeight) / denom))
+                      .clamp(0.0, 1.0);
+              final fontWeight = isWin11Shell
+                  ? FontWeight.w600
+                  : (t < 0.5 ? FontWeight.w700 : FontWeight.w500);
+              final fontSize = isWin11Shell ? 22.0 : lerpDouble(28, 20, t)!;
               return Align(
                 alignment: Alignment.centerLeft,
                 child: Padding(
-                  padding: const EdgeInsets.only(
-                      left: 16, top: 8, bottom: 8, right: 60),
+                  padding: EdgeInsets.only(
+                      left: isWin11Shell ? 20 : 16,
+                      top: 8,
+                      bottom: 8,
+                      right: 60),
                   child: SizedBox(
                     height: 44,
                     child: Observer(
@@ -249,7 +262,9 @@ class _PopularPageState extends State<PopularPage> {
         onPressed: () => context.pushNamed('/settings/history/'),
         icon: const Icon(Icons.history),
       ),
-      if (isDesktop() && !DesktopWindowConfig.showWindowButton)
+      if (isDesktop() &&
+          !DesktopWindowConfig.showWindowButton &&
+          !Win11ShellScope.isInside(context))
         IconButton(
           tooltip: '退出',
           onPressed: () => windowManager.close(),

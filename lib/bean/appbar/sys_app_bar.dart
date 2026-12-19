@@ -2,6 +2,7 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_modular/flutter_modular.dart';
+import 'package:kazumi/bean/appbar/win11_shell_chrome.dart';
 import 'package:kazumi/bean/widget/embedded_native_control_area.dart';
 import 'package:kazumi/services/platform/desktop_window_config.dart';
 import 'package:window_manager/window_manager.dart';
@@ -28,12 +29,24 @@ class SysAppBar extends StatelessWidget implements PreferredSizeWidget {
   @override
   Widget build(BuildContext context) {
     final desktop = isDesktop();
+    final insideWin11Shell = Win11ShellScope.isInside(context);
     final appBarActions = <Widget>[...?actions];
     if (desktop) {
-      if (!DesktopWindowConfig.showWindowButton) {
-        appBarActions.add(CloseButton(onPressed: () => windowManager.close()));
+      if (!DesktopWindowConfig.showWindowButton && !insideWin11Shell) {
+        if (Platform.isWindows) {
+          appBarActions.add(
+            Align(
+              alignment: Alignment.topCenter,
+              child: Win11CaptionButtons(height: preferredSize.height),
+            ),
+          );
+        } else {
+          appBarActions.add(CloseButton(onPressed: () => windowManager.close()));
+          appBarActions.add(const SizedBox(width: 8));
+        }
+      } else {
+        appBarActions.add(const SizedBox(width: 8));
       }
-      appBarActions.add(const SizedBox(width: 8));
     }
     final appBarLeading =
         leading ??

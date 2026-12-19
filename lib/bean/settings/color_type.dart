@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
+import 'package:kazumi/utils/win11_theme.dart';
 
 final List<Map<String, dynamic>> colorThemeTypes = [
-  {'color': Colors.green, 'label': '默认'},
+  {'color': defaultAppThemeColor(), 'label': '默认'},
+  {'color': Colors.green, 'label': '绿色'},
   {'color': Colors.teal, 'label': '青色'},
   {'color': Colors.blue, 'label': '蓝色'},
   {'color': Colors.indigo, 'label': '靛蓝色'},
